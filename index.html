@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Uatrop</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232a2333'/%3E%3Cpath d='M30 34 L42 22 L58 22 L70 34 L50 66 Z' fill='%23e0b54a'/%3E%3Cpath d='M30 34 L42 22 L46 34 Z M46 34 L50 66 L38 34 Z' fill='%23fff' fill-opacity='.55'/%3E%3Cpath d='M70 34 L58 22 L54 34 Z' fill='%23000' fill-opacity='.3'/%3E%3Cpath d='M24 36 L22 48 L50 82 L78 48 L76 36' fill='none' stroke='%23e0b54a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M26 30 L20 22 M74 30 L80 22 M50 66 L50 90' stroke='%23e0b54a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M50 4 L53 12 L50 16 L47 12 Z M14 50 L22 53 L14 56 L6 53 Z M86 50 L94 53 L86 56 L78 53 Z' fill='%23e0b54a'/%3E%3C/svg%3E">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
 <style>
 [hidden]{display:none!important}   /* the hidden attribute must beat display:flex on buttons and chips */
 :root{
@@ -807,7 +806,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
     if(s.startsWith('uatrop-'))s=s.slice(7);
     return CODE_RE.test(s)?'uatrop-'+s:null;
   }
-  // what players see and type: the 5 characters only; 'uatrop-' is just the namespace on the public PeerJS broker
+  // what players see and type: the 5 characters only; 'uatrop-' is just the room namespace on the relay
   function shortCode(code){return typeof code==='string'?code.replace(/^uatrop-/,''):'';}
   function cleanText(n,max,dflt){
     if(typeof n!=='string')return dflt;
@@ -1346,7 +1345,7 @@ function stripRoomParam(){
   try{const u=new URL(location.href);if(u.searchParams.has('room')){u.searchParams.delete('room');history.replaceState(null,'',u.pathname+u.search+u.hash);}}catch(e){}
 }
 function inviteURL(code){return /^https?:$/.test(location.protocol)&&code?`${location.origin}${location.pathname}?room=${encodeURIComponent(window.UatropNet.shortCode(code))}`:null;}
-function whenPeer(fn,tries=25){if(hasPeer()||tries<=0){fn();return;}setTimeout(()=>whenPeer(fn,tries-1),200);}   // PeerJS loads async
+function whenPeer(fn,tries=25){if(hasPeer()||tries<=0){fn();return;}setTimeout(()=>whenPeer(fn,tries-1),200);}   // kept for the invite flow; the relay needs only WebSocket
 function showLobby(step){
   preMatch=true;
   document.querySelectorAll('#lobby .lstep').forEach(d=>{d.hidden=d.dataset.step!==step;});
@@ -1572,19 +1571,89 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&$('#cover').classList.contains('vis'))hideOverlay('#cover');
 });
 
-/* ===== Online play (PeerJS, host-authoritative) =====
+/* ===== Online play (WebSocket relay, host-authoritative) =====
    Host = seat 0, runs the engine. Guest = seat 1, sends intents only.
    guest -> host: hello{v,name,token?} play{cardId,slot} trade{cardId} discard rematch ping
    host -> guest: welcome{v,hostName,seat,token} state{seq,snap,ev} reject{why} full ping */
 const N=window.UatropNet;
-const hasPeer=()=>typeof window.Peer==='function';
+const hasPeer=()=>typeof window.WebSocket==='function';
 const HB_MS=5000,LOST_MS=15000;
 const DIAL_MS=20000;   // guest: give up on a join that hasn't been welcomed in 20 s, and say which stage stalled
-/* PeerJS 1.5.5's default TURN hosts (eu-0/us-0.turn.peerjs.com) no longer resolve in DNS, so list ICE servers here.
-   STUN alone connects most home networks; a TURN relay is needed when either side is behind a strict NAT. */
-const ICE_SERVERS=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
-const NET_DEBUG=/[?&]debug=1(&|$)/.test(location.search);   // ?debug=1: PeerJS logs everything to the console (F12)
-const peerOpts=()=>({config:{iceServers:ICE_SERVERS},debug:NET_DEBUG?3:0});
+/* Online messages go through a small relay (Cloudflare Worker + one Durable Object per room, code in relay/).
+   Peer-to-peer WebRTC failed between laptops whose network blocks direct connections, and PeerJS's own TURN relays are gone. */
+const RELAY_URL=(()=>{
+  try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){   // local testing only: ?relay=ws://127.0.0.1:8787
+    const r=new URLSearchParams(location.search).get('relay');if(r&&/^wss?:\/\/[^\s"'<>]+$/.test(r))return r.replace(/\/$/,'');}}catch(e){}
+  return 'wss://uatrop-relay.RELAY_SUBDOMAIN.workers.dev';
+})();
+const NET_DEBUG=/[?&]debug=1(&|$)/.test(location.search);   // ?debug=1: log every relay frame to the console (F12)
+const dbg=(...a)=>{if(NET_DEBUG)console.log('[uatrop-net]',...a);};
+/* RelayPeer: the slice of the PeerJS API this file uses (on/connect/destroy/reconnect, open/destroyed/disconnected),
+   so the host and guest logic below didn't have to change when the transport did. */
+function Emitter(o){const h={};o.on=(e,f)=>{(h[e]=h[e]||[]).push(f);return o;};
+  o.emit=(e,...a)=>{(h[e]||[]).slice().forEach(f=>{try{f(...a);}catch(err){console.error(err);}});};return o;}
+function relayOpen(path){dbg('dial',path);return new WebSocket(RELAY_URL+path);}
+function RelayPeer(code,opts){
+  const P=Emitter({open:false,destroyed:false,disconnected:false,id:code||null});
+  const later=f=>setTimeout(f,0);
+  if(!code){   // guest: nothing to register, only outgoing connections
+    later(()=>{if(!P.destroyed){P.open=true;P.emit('open',null);}});
+    P.conns=[];
+    P.connect=room=>{
+      const c=Emitter({open:false,peer:room});let ws,said=null,closed=false;
+      const fin=(err)=>{if(closed)return;closed=true;const was=c.open;c.open=false;if(!was&&err)c.emit('error',{type:err});c.emit('close');};
+      try{ws=relayOpen(`/room/${encodeURIComponent(room)}?role=guest`);}catch(e){later(()=>fin('network'));return c;}
+      ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}dbg('rx',m);
+        if(m&&typeof m.sys==='string'&&Object.keys(m).length===1){
+          said=m.sys;
+          if(m.sys==='ready'){c.open=true;c.emit('open');return;}
+          if(m.sys==='no-room'){P.emit('error',{type:'peer-unavailable'});return;}
+          if(m.sys==='busy'){P.emit('error',{type:'room-busy'});return;}
+          return;   // host-gone: the close follows
+        }
+        if(c.open)c.emit('data',m);};
+      ws.onclose=ev=>{dbg('closed',ev.code,said);fin(said?null:'network');};
+      ws.onerror=()=>{dbg('socket error');};
+      c.send=obj=>{dbg('tx',obj);ws.send(JSON.stringify(obj));};
+      c.close=()=>{try{ws.close();}catch(e){}fin(null);};
+      P.conns.push(c);P._close=()=>P.conns.forEach(x=>x.close());
+      return c;
+    };
+    P.destroy=()=>{P.destroyed=true;P.open=false;try{P._close&&P._close();}catch(e){}};
+    P.reconnect=()=>{};
+    return P;
+  }
+  // host: registers the room code with the relay and gets one connection object per guest
+  const conns=new Map();let ws=null;
+  const hostConn=id=>{
+    const c=Emitter({open:false,peer:id});let closed=false;
+    c.send=obj=>{dbg('tx',id,obj);if(ws&&ws.readyState===1)ws.send(JSON.stringify({to:id,m:obj}));};
+    c._gone=()=>{if(closed)return;closed=true;c.open=false;conns.delete(id);c.emit('close');};
+    c.close=()=>{try{if(ws&&ws.readyState===1)ws.send(JSON.stringify({sys:'kick',id}));}catch(e){}c._gone();};
+    return c;
+  };
+  const dial=()=>{
+    try{ws=relayOpen(`/room/${encodeURIComponent(code)}?role=host&key=${opts.key}`);}catch(e){later(()=>P.emit('error',{type:'network'}));return;}
+    const me=ws;let said=null;
+    me.onmessage=ev=>{if(me!==ws)return;let m;try{m=JSON.parse(ev.data);}catch(e){return;}dbg('rx',m);
+      if(m.sys==='ready'){said='ready';P.open=true;P.disconnected=false;P.emit('open',code);return;}
+      if(m.sys==='taken'){said='taken';P.emit('error',{type:'unavailable-id'});return;}
+      if(m.sys==='open'&&typeof m.id==='string'){if(conns.has(m.id))return;const c=hostConn(m.id);conns.set(m.id,c);P.emit('connection',c);
+        later(()=>{if(conns.get(m.id)===c){c.open=true;c.emit('open');}});return;}
+      if(m.sys==='close'&&typeof m.id==='string'){const c=conns.get(m.id);c&&c._gone();return;}
+      if(typeof m.from==='string'&&'m' in m){const c=conns.get(m.from);if(c&&c.open)c.emit('data',m.m);}};
+    me.onclose=ev=>{if(me!==ws)return;dbg('host socket closed',ev.code,said);
+      const wasOpen=P.open;P.open=false;[...conns.values()].forEach(c=>c._gone());
+      if(P.destroyed||said==='taken')return;
+      if(!wasOpen&&said!=='ready'){P.emit('error',{type:'network'});return;}
+      P.disconnected=true;P.emit('disconnected');};
+    me.onerror=()=>dbg('host socket error');
+  };
+  P.destroy=()=>{P.destroyed=true;P.open=false;const w=ws;ws=null;[...conns.values()].forEach(c=>c._gone());try{w&&w.close();}catch(e){}};
+  P.reconnect=()=>{if(!P.destroyed&&P.disconnected){P.disconnected=false;dial();}};
+  dial();
+  return P;
+}
 function rnd(){try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;}catch(e){return Math.random();}}
 /* guest rejoin token survives a refresh: {code,token,at} in localStorage, used for the same code within 6 hours */
 const REJOIN_KEY='uatrop.rejoin',REJOIN_MS=6*3600*1000;
@@ -1609,7 +1678,8 @@ function setNetStatus(t){$('#netStatus').textContent=t||' ';$('#lostStatus').te
 function netErrText(err){
   const k=err&&err.type;
   if(k==='peer-unavailable')return 'No open room with that code. Check it and try again.';
-  if(k==='network'||k==='server-error'||k==='socket-error'||k==='socket-closed')return 'Can’t reach the matchmaking server. Check your connection.';
+  if(k==='network')return 'Can’t reach the game server. Check your internet connection and try again.';
+  if(k==='room-busy')return 'That room is busy right now. Try again in a moment.';
   if(k==='browser-incompatible')return 'This browser doesn’t support online play.';
   if(k==='unavailable-id')return 'Couldn’t get a free room code. Try again.';
   return 'Connection problem. Try again.';
@@ -1633,7 +1703,7 @@ function updateNetUI(){
   $('#handsBtn').disabled=NET.mode==='guest';
   $('#handsBtn').hidden=NET.mode==='guest';            // guest: the host's switch decides
 }
-window.addEventListener('load',updateNetUI);   // the PeerJS script loads async
+window.addEventListener('load',updateNetUI);
 
 /* heartbeat: ping every 5 s; 15 s of silence = lost */
 function startHeartbeat(){
@@ -1694,9 +1764,9 @@ function hostOnline(){
 function hostRegister(){
   const code=N.makeCode(rnd);
   NET.roomCode=code;$('#roomCode').textContent=N.shortCode(code);$('#copyInvite').hidden=!inviteURL(code);
-  setNetStatus('Connecting to the matchmaking server…');updateNetUI();
+  setNetStatus('Connecting to the game server…');updateNetUI();
   let peer;
-  try{peer=new Peer(code,peerOpts());}catch(e){setNetStatus(netErrText(null));return;}
+  try{peer=new RelayPeer(code,{key:randomToken()});}catch(e){setNetStatus(netErrText(null));return;}
   NET.peer=peer;
   peer.on('open',()=>{if(NET.peer===peer&&!NET.connected)setNetStatus('Waiting for your opponent to join…');});
   peer.on('connection',c=>{if(NET.peer===peer)hostIncoming(c);else{try{c.close();}catch(e){}}});
@@ -1765,8 +1835,7 @@ function joinConnect(){
   guestDial();
 }
 function dialFailText(stage){
-  if(stage==='broker')return 'Can’t reach the matchmaking server. Check your internet connection and try again.';
-  if(stage==='ice')return 'Found the room, but couldn’t connect to the host’s browser. One of your networks blocks direct connections (common on phone hotspots, work or school Wi-Fi, and VPNs). Try again, or put both devices on the same Wi-Fi.';
+  if(stage==='broker'||stage==='ice')return 'Can’t reach the game server. Check your internet connection and try again.';
   return 'The host’s browser didn’t answer. Check that the host’s page is still open, then try again.';
 }
 function dialStop(){if(NET.dialT){clearTimeout(NET.dialT);NET.dialT=null;}NET.dialStage=null;}
@@ -1801,7 +1870,7 @@ function guestDial(){
   if(p0&&!p0.destroyed&&p0.open){dial();return;}
   try{p0&&p0.destroy();}catch(e){}
   let p;
-  try{p=new Peer(peerOpts());}catch(e){dialStop();setNetStatus(netErrText(null));return;}
+  try{p=new RelayPeer();}catch(e){dialStop();setNetStatus(netErrText(null));return;}
   NET.peer=p;
   p.on('open',()=>{if(NET.peer===p)dial();});
   p.on('disconnected',()=>brokerLost(p));
