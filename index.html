@@ -166,8 +166,19 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
 #coin .coin .face{font-size:54px}
 #coin #coinResult{font-size:24px}
 #lobby .lobbytitle{font-weight:900;letter-spacing:.35em;font-size:26px;margin:2px 0 0;padding-left:.35em}
-#lobby .go{width:100%;margin:4px 0 14px}
+#lobby .go{width:100%;margin:4px 0 8px}
+.go.alt{background:transparent;color:var(--ink);border:1px solid #ffffff44}
+.lin{display:block;width:100%;box-sizing:border-box;background:#0b1118;color:var(--ink);border:1px solid #ffffff2e;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;margin:0 0 12px}
+.lin:focus{outline:2px solid var(--p1);outline-offset:1px}
+.linkbtn{background:none;border:0;padding:0;color:var(--p1);text-decoration:underline;cursor:pointer;font:inherit}
 .lobbyrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lobbyrow.one{grid-template-columns:1fr}
+/* host/join panel docks on the same side as the lobby */
+#online{justify-content:flex-end;background:#05080c80;padding:0 28px}
+#online .panel{width:min(340px,92vw);padding:24px 26px}
+#online .roomcode{font-size:30px}
+#copyInvite{width:100%;margin:2px 0 8px}
+@media (max-width:760px){#online{justify-content:center;align-items:flex-end;padding:0 0 14px}}
 @media (max-width:760px){#coin{justify-content:center;align-items:flex-end;padding:0 0 14px}}
 .panel{background:#121a24;border:1px solid #ffffff24;border-radius:18px;padding:28px 34px;max-width:640px;width:92vw;text-align:center}
 .big{font-size:56px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
@@ -464,7 +475,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
   <button class="hbtn ic" id="newBtn" aria-label="New game" title="New game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span class="t">New game</span></button>
   <button class="hbtn ic" id="hostBtn" aria-label="Host online" title="Host an online match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><span class="t">Host</span></button>
   <button class="hbtn ic" id="joinBtn" aria-label="Join online" title="Join an online match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span class="t">Join</span></button>
-  <span id="netChip" hidden><span id="netChipText"></span><button class="hbtn" id="leaveBtn" aria-label="Leave online" title="Leave online and go back to local play">Leave</button></span>
+  <span id="netChip" hidden><span id="netChipText"></span><button class="hbtn" id="leaveBtn" aria-label="Leave online" title="Leave online play and go back to the menu">Leave</button></span>
 </header>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -493,10 +504,29 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
 <div class="overlay" id="coin"><div class="panel">
   <div id="lobby">
     <div class="lobbytitle">UATROP</div>
-    <div class="sub" id="lobbyNames">&nbsp;</div>
-    <button class="go" id="lobbyStart">Start game</button>
-    <div class="lobbyrow"><button class="hbtn" id="lobbyHost">Host online</button><button class="hbtn" id="lobbyJoin">Join online</button></div>
-    <div class="lobbyrow"><button class="hbtn" id="lobbyNamesBtn">Player names</button><button class="hbtn" id="lobbyRules">How to play</button></div>
+    <div class="lstep" data-step="name">
+      <div class="sub" id="nameSub">Choose your name</div>
+      <input id="meName" class="lin" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Your name">
+      <button class="go" id="nameGo">Continue</button>
+    </div>
+    <div class="lstep" data-step="mode" hidden>
+      <div class="sub">Playing as <b id="meShow"></b> · <button class="linkbtn" id="meChange">change</button></div>
+      <button class="go" id="modeLocal">Local · same screen</button>
+      <button class="go alt" id="modeOnline">Online</button>
+      <div class="lobbyrow one"><button class="hbtn" id="lobbyRules">How to play</button></div>
+    </div>
+    <div class="lstep" data-step="local" hidden>
+      <div class="sub"><b id="localP1"></b> vs</div>
+      <input id="p2Name" class="lin" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Player 2's name" placeholder="Player 2's name">
+      <button class="go" id="lobbyStart">Start game</button>
+      <div class="lobbyrow one"><button class="hbtn" data-back="mode">Back</button></div>
+    </div>
+    <div class="lstep" data-step="online" hidden>
+      <div class="sub">Online as <b id="onlineMe"></b></div>
+      <button class="go" id="lobbyHost">Host a game</button>
+      <button class="go alt" id="lobbyJoin">Join a game</button>
+      <div class="lobbyrow one"><button class="hbtn" data-back="mode">Back</button></div>
+    </div>
   </div>
   <div id="coinPart" hidden>
   <div class="sub" style="margin-bottom:4px">Coin flip for who goes first</div>
@@ -534,7 +564,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
   <div id="final"></div>
   <div class="sub" id="finalScores"></div>
   <div class="sub" id="finalSeries" style="margin-top:-12px"></div>
-  <button class="go" id="againBtn">Play again</button>
+  <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
+    <button class="hbtn" id="menuBtn">Back to menu</button>
+    <button class="go" id="againBtn">Play again</button>
+  </div>
 </div></div>
 
 <div class="overlay" id="scores"><div class="panel">
@@ -573,6 +606,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
   <div id="hostBox">
     <div class="sub" style="margin:0">Share this room code with your opponent</div>
     <div class="roomcode" id="roomCode"></div>
+    <button class="go" id="copyInvite" hidden>Copy invite link</button>
     <button class="hbtn" id="copyCode">Copy code</button>
   </div>
   <div id="joinBox">
@@ -587,7 +621,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
   <div class="big" id="lostTitle" style="font-size:30px"></div>
   <div class="sub" id="lostSub"></div>
   <div class="sub" id="lostStatus" aria-live="polite"></div>
-  <div class="row"><button class="hbtn" id="lostBack">Back to local play</button><button class="go" id="lostRetry">Reconnect</button></div>
+  <div class="row"><button class="hbtn" id="lostBack">Back to menu</button><button class="go" id="lostRetry">Reconnect</button></div>
 </div></div>
 
 <script id="engine">
@@ -1009,7 +1043,6 @@ function render(){
   const b=$('#banner');
   b.dataset.p=S.over||preMatch?'':S.current;
   b.textContent=preMatch?'New match':S.over?'Match over':PN(S.current)+"'s turn";
-  $('#lobbyNames').textContent=`${PN(0)} vs ${PN(1)}`;
   $('#deckInfo').textContent=`Deck ${S.deck.length} · Discards ${S.discard.length}`;
   renderSeat($('#seatTop'),1-viewer,false);
   renderSeat($('#seatBottom'),viewer,true);
@@ -1282,9 +1315,45 @@ function showCover(p,msg){
 }
 
 /* coin flip: lands on whoever the engine's coin picked */
-function showLobby(){
-  preMatch=true;$('#lobby').hidden=false;$('#coinPart').hidden=true;
-  render();showOverlay('#coin');setTimeout(()=>$('#lobbyStart').focus(),60);
+/* ===== menu (side panel): name -> Local or Online -> (Player 2's name | Host/Join) -> coin flip ===== */
+// invite link: ?room=uatrop-xxxxx opens straight into "choose your name, then join that room"
+// window.UatropNet, not N: N is declared further down this script and isn't usable yet at this point
+let inviteCode=(()=>{try{return window.UatropNet.normCode(new URLSearchParams(location.search).get('room')||'');}catch(e){return null;}})();
+function stripRoomParam(){
+  inviteCode=null;
+  try{const u=new URL(location.href);if(u.searchParams.has('room')){u.searchParams.delete('room');history.replaceState(null,'',u.pathname+u.search+u.hash);}}catch(e){}
+}
+function inviteURL(code){return /^https?:$/.test(location.protocol)&&code?`${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`:null;}
+function whenPeer(fn,tries=25){if(hasPeer()||tries<=0){fn();return;}setTimeout(()=>whenPeer(fn,tries-1),200);}   // PeerJS loads async
+function showLobby(step){
+  preMatch=true;
+  document.querySelectorAll('#lobby .lstep').forEach(d=>{d.hidden=d.dataset.step!==step;});
+  $('#lobby').hidden=false;$('#coinPart').hidden=true;
+  if(step==='name'){
+    $('#meName').value=localNamesSaved()?NAMES[0]:'';$('#meName').placeholder='Your name';
+    $('#nameSub').textContent=inviteCode?`Joining room ${inviteCode}. Choose your name`:'Choose your name';
+    $('#nameGo').textContent=inviteCode?'Join game':'Continue';
+  }
+  if(step==='local')$('#p2Name').value=NAMES[1]===DEFAULT_NAMES[1]?'':NAMES[1];
+  ['#meShow','#localP1','#onlineMe'].forEach(id=>{$(id).textContent=NAMES[0];});
+  render();showOverlay('#coin');
+  const f={name:'#meName',mode:'#modeLocal',local:'#p2Name',online:'#lobbyHost'}[step];
+  setTimeout(()=>{const el=$(f);if(el){el.focus();if(el.select&&el.value)el.select();}},60);
+}
+function nameContinue(){
+  NAMES[0]=$('#meName').value.trim().slice(0,16)||DEFAULT_NAMES[0];saveNames();renderSeries();
+  if(inviteCode){const code=inviteCode;whenPeer(()=>{joinOnline();$('#joinCode').value=code;joinConnect();});return;}
+  showLobby('mode');
+}
+// game over, Leave, or a lost connection: record the match, leave online play, deal fresh and go to Local/Online
+function backToMenu(){
+  if(S&&S.over)recordMatch();                       // no-op if already recorded
+  if(NET.mode!=='local'){clearRejoin();leaveOnline(false);}
+  stripRoomParam();
+  ['#over','#netlost','#online','#cover'].forEach(hideOverlay);
+  S=E.newGame({cfg:RULES});viewer=S.current;selected=null;busy=false;
+  $('#table').style.transform='';$('#boardwrap').style.transform='';resetAgainBtn();
+  showLobby('mode');
 }
 function coinFlip(first){
   const coin=$('#coinEl'),res=$('#coinResult'),sub=$('#coinSub'),go=$('#coinGo');
@@ -1426,11 +1495,22 @@ $('#tradeBtn').onclick=doTrade;
 $('#discardBtn').onclick=doDiscard;
 $('#readyBtn').onclick=()=>hideOverlay('#cover');
 $('#coinGo').onclick=()=>{preMatch=false;render();hideOverlay('#coin');if(NET.mode!=='local')turnCue();};
-$('#lobbyStart').onclick=()=>{if(NET.mode==='local')coinFlip(S.current);};   // uses the deal already on the table
+$('#nameGo').onclick=nameContinue;
+$('#meName').addEventListener('keydown',e=>{if(e.key==='Enter')nameContinue();});
+$('#meChange').onclick=()=>showLobby('name');
+$('#modeLocal').onclick=()=>showLobby('local');
+$('#modeOnline').onclick=()=>showLobby('online');
+document.querySelectorAll('#lobby [data-back]').forEach(b=>{b.onclick=()=>showLobby(b.dataset.back);});
+$('#lobbyStart').onclick=()=>{   // local: save Player 2's name, then flip for the deal already on the table
+  if(NET.mode!=='local')return;
+  NAMES[1]=$('#p2Name').value.trim().slice(0,16)||DEFAULT_NAMES[1];saveNames();renderSeries();
+  coinFlip(S.current);
+};
+$('#p2Name').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lobbyStart').click();});
 $('#lobbyHost').onclick=()=>hostOnline();
 $('#lobbyJoin').onclick=()=>joinOnline();
-$('#lobbyNamesBtn').onclick=openNames;
 $('#lobbyRules').onclick=()=>showOverlay('#rules');
+$('#menuBtn').onclick=backToMenu;
 // online (on the way to Host/Join, or in a match): you name only yourself (NAMES[0]); your opponent's name comes from their game
 let namesOnline=false;
 function openNames(){
@@ -1579,12 +1659,13 @@ function hostOnline(){
   leaveOnline(false);
   NET.mode='host';NET.mySeat=0;
   $('#hostBox').hidden=false;$('#joinBox').hidden=true;$('#onlineTitle').textContent='Host online';
+  if(preMatch)hideOverlay('#coin');   // the host panel takes the menu's place; Cancel brings the menu back
   showOverlay('#online');
   hostRegister();
 }
 function hostRegister(){
   const code=N.makeCode(rnd);
-  NET.roomCode=code;$('#roomCode').textContent=code;
+  NET.roomCode=code;$('#roomCode').textContent=code;$('#copyInvite').hidden=!inviteURL(code);
   setNetStatus('Connecting to the matchmaking server…');updateNetUI();
   let peer;
   try{peer=new Peer(code);}catch(e){setNetStatus(netErrText(null));return;}
@@ -1642,6 +1723,7 @@ function joinOnline(){
   if(!hasPeer()){updateNetUI();toast('Online play needs an internet connection');return;}
   if(!localNamesSaved()){NET.afterNames=joinOnline;openNames();return;}
   $('#hostBox').hidden=true;$('#joinBox').hidden=false;$('#onlineTitle').textContent='Join online';
+  if(preMatch)hideOverlay('#coin');
   setNetStatus('');showOverlay('#online');setTimeout(()=>$('#joinCode').focus(),60);
 }
 function joinConnect(){
@@ -1730,13 +1812,22 @@ $('#hostBtn').onclick=hostOnline;
 $('#joinBtn').onclick=joinOnline;
 $('#joinGo').onclick=joinConnect;
 $('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinConnect();});
-$('#leaveBtn').onclick=()=>{clearRejoin();leaveOnline(true);};
+$('#leaveBtn').onclick=backToMenu;
 $('#onlineCancel').onclick=()=>{
   const wasLive=NET.mode==='host'?NET.hadGuest:NET.everConnected;
+  if(wasLive){backToMenu();return;}
   hideOverlay('#online');
-  if(NET.mode!=='local'){if(wasLive)clearRejoin();leaveOnline(wasLive);}
+  if(NET.mode!=='local')leaveOnline(false);
+  stripRoomParam();
+  if(preMatch)showLobby('online');
 };
-$('#lostBack').onclick=()=>{clearRejoin();leaveOnline(true);};
+$('#lostBack').onclick=backToMenu;
+$('#copyInvite').onclick=()=>{
+  const url=inviteURL(NET.roomCode);if(!url)return;
+  const shown=()=>setNetStatus(`Copy failed. Invite link: ${url}`);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>setNetStatus('Invite link copied. Send it to your opponent.'),shown);
+  else shown();
+};
 $('#lostRetry').onclick=()=>{
   if(NET.mode==='guest'){guestDial();return;}
   if(NET.mode==='host'){
@@ -1765,7 +1856,7 @@ renderSeries();
 updateNetUI();
 // open on the lobby: deal now so the table shows behind the side panel; Start game runs the coin flip
 S=E.newGame({cfg:RULES});viewer=S.current;
-showLobby();
+showLobby('name');
 </script>
 </body>
 </html>
