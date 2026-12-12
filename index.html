@@ -514,11 +514,11 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
 </div></div>
 
 <div class="overlay" id="names"><div class="panel">
-  <h2 style="margin-top:0">Player names</h2>
-  <div class="sub" style="margin-top:0">Saved in this browser for next time.</div>
+  <h2 style="margin-top:0" id="namesTitle">Player names</h2>
+  <div class="sub" style="margin-top:0" id="namesSub">Saved in this browser for next time.</div>
   <div class="namegrid">
-    <label class="p0" for="name0">Player 1 (blue)</label><input id="name0" maxlength="16" autocomplete="off">
-    <label class="p1" for="name1">Player 2 (orange)</label><input id="name1" maxlength="16" autocomplete="off">
+    <label class="p0" for="name0" id="name0Label">Player 1 (blue)</label><input id="name0" maxlength="16" autocomplete="off">
+    <label class="p1" for="name1" id="name1Label">Player 2 (orange)</label><input id="name1" maxlength="16" autocomplete="off">
   </div>
   <button class="go" id="namesSave">Save</button>
 </div></div>
@@ -1431,9 +1431,19 @@ $('#lobbyHost').onclick=()=>hostOnline();
 $('#lobbyJoin').onclick=()=>joinOnline();
 $('#lobbyNamesBtn').onclick=openNames;
 $('#lobbyRules').onclick=()=>showOverlay('#rules');
-function openNames(){$('#name0').value=NAMES[0];$('#name1').value=NAMES[1];showOverlay('#names');setTimeout(()=>$('#name0').focus(),60);}
+// online (on the way to Host/Join, or in a match): you name only yourself (NAMES[0]); your opponent's name comes from their game
+let namesOnline=false;
+function openNames(){
+  namesOnline=!!NET.afterNames||NET.mode!=='local';
+  $('#namesTitle').textContent=namesOnline?'Your name':'Player names';
+  $('#namesSub').textContent=namesOnline?'Your opponent sees this name. Saved in this browser for next time.':'Saved in this browser for next time.';
+  $('#name0Label').textContent=namesOnline?'Your name':'Player 1 (blue)';
+  $('#name0Label').className=namesOnline?'':'p0';
+  $('#name1Label').hidden=namesOnline;$('#name1').hidden=namesOnline;
+  $('#name0').value=NAMES[0];$('#name1').value=NAMES[1];showOverlay('#names');setTimeout(()=>$('#name0').focus(),60);
+}
 function saveNamesFromForm(){
-  NAMES=[0,1].map(i=>{const v=$('#name'+i).value.trim().slice(0,16);return v||DEFAULT_NAMES[i];});
+  NAMES=[0,1].map(i=>{if(i===1&&namesOnline)return NAMES[1];const v=$('#name'+i).value.trim().slice(0,16);return v||DEFAULT_NAMES[i];});
   saveNames();hideOverlay('#names');
   render();renderSeries();
   const res=$('#coinResult');if(res.textContent&&S)res.textContent=`${PN(S.log[0].first)} goes first`;
