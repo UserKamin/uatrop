@@ -631,7 +631,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
   </div>
   <div id="joinBox">
     <div class="sub" style="margin-top:0">Enter the room code from the host</div>
-    <div class="row"><input id="joinCode" maxlength="24" autocomplete="off" spellcheck="false" placeholder="uatrop-xxxxx" aria-label="Room code"><button class="go" id="joinGo">Join</button></div>
+    <div class="row"><input id="joinCode" maxlength="24" autocomplete="off" spellcheck="false" placeholder="k7m2p" aria-label="Room code"><button class="go" id="joinGo">Join</button></div>
   </div>
   <div class="sub" id="netStatus" aria-live="polite">&nbsp;</div>
   <div class="row"><button class="hbtn" id="onlineCancel">Cancel</button></div>
@@ -807,6 +807,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
     if(s.startsWith('uatrop-'))s=s.slice(7);
     return CODE_RE.test(s)?'uatrop-'+s:null;
   }
+  // what players see and type: the 5 characters only; 'uatrop-' is just the namespace on the public PeerJS broker
+  function shortCode(code){return typeof code==='string'?code.replace(/^uatrop-/,''):'';}
   function cleanText(n,max,dflt){
     if(typeof n!=='string')return dflt;
     const s=n.slice(0,200).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,max).trim();
@@ -961,7 +963,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
     if(!isInt(msg.slot,0,12))return{ok:false,why:'Bad slot'};
     return{ok:true,intent:{t:'play',cardId:msg.cardId,slot:msg.slot}};
   }
-  root.UatropNet=Object.freeze({MAX_MSG,LOG_MAX,GUEST_TYPES,HOST_TYPES,makeCode,normCode,cleanText,sanitizeName,sizeOk,checkMsg,cleanCard,
+  root.UatropNet=Object.freeze({MAX_MSG,LOG_MAX,GUEST_TYPES,HOST_TYPES,makeCode,normCode,shortCode,cleanText,sanitizeName,sizeOk,checkMsg,cleanCard,
     buildSnap,buildEv,validateSnap,snapToState,validateEv,validateWelcome,validateHello,validateIntent});
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -1023,7 +1025,7 @@ let NAMES=loadNames();
 /* online session (see "Online play" below); mode 'local' = same-screen */
 function netDefaults(){return{mode:'local',peer:null,conn:null,mySeat:0,roomCode:null,token:null,oppName:'Opponent',connected:false,
   everConnected:false,hadGuest:false,lost:false,open:true,pending:false,lastRx:0,hb:null,hbTick:0,gid:0,seq:0,lastSeq:-1,
-  recordedGid:null,overGid:null,coinUntil:0,lastCurrent:null,codeTries:0,afterNames:null};}
+  recordedGid:null,overGid:null,coinUntil:0,lastCurrent:null,codeTries:0,afterNames:null,dialT:null,dialStage:null};}
 const NET=netDefaults();
 /* in-game names: online, I am NAMES[0] (my own saved name) and the opponent is the name they sent */
 const PN=p=>NET.mode==='local'?NAMES[p]:(p===NET.mySeat?NAMES[0]:NET.oppName);
@@ -1336,14 +1338,14 @@ function showCover(p,msg){
 
 /* coin flip: lands on whoever the engine's coin picked */
 /* ===== menu (side panel): name -> Local or Online -> (Player 2's name | Host/Join) -> coin flip ===== */
-// invite link: ?room=uatrop-xxxxx opens straight into "choose your name, then join that room"
+// invite link: ?room=xxxxx (or the old ?room=uatrop-xxxxx) opens straight into "choose your name, then join that room"
 // window.UatropNet, not N: N is declared further down this script and isn't usable yet at this point
 let inviteCode=(()=>{try{return window.UatropNet.normCode(new URLSearchParams(location.search).get('room')||'');}catch(e){return null;}})();
 function stripRoomParam(){
   inviteCode=null;
   try{const u=new URL(location.href);if(u.searchParams.has('room')){u.searchParams.delete('room');history.replaceState(null,'',u.pathname+u.search+u.hash);}}catch(e){}
 }
-function inviteURL(code){return /^https?:$/.test(location.protocol)&&code?`${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`:null;}
+function inviteURL(code){return /^https?:$/.test(location.protocol)&&code?`${location.origin}${location.pathname}?room=${encodeURIComponent(window.UatropNet.shortCode(code))}`:null;}
 function whenPeer(fn,tries=25){if(hasPeer()||tries<=0){fn();return;}setTimeout(()=>whenPeer(fn,tries-1),200);}   // PeerJS loads async
 function showLobby(step){
   preMatch=true;
@@ -1351,7 +1353,7 @@ function showLobby(step){
   $('#lobby').hidden=false;$('#coinPart').hidden=true;
   if(step==='name'){
     $('#meName').value=localNamesSaved()?NAMES[0]:'';$('#meName').placeholder='Your name';
-    $('#nameSub').textContent=inviteCode?`Joining room ${inviteCode}. Choose your name`:'Choose your name';
+    $('#nameSub').textContent=inviteCode?`Joining room ${window.UatropNet.shortCode(inviteCode)}. Choose your name`:'Choose your name';
     $('#nameGo').textContent=inviteCode?'Join game':'Continue';
   }
   if(step==='local')$('#p2Name').value=NAMES[1]===DEFAULT_NAMES[1]?'':NAMES[1];
@@ -1577,6 +1579,12 @@ document.addEventListener('keydown',e=>{
 const N=window.UatropNet;
 const hasPeer=()=>typeof window.Peer==='function';
 const HB_MS=5000,LOST_MS=15000;
+const DIAL_MS=20000;   // guest: give up on a join that hasn't been welcomed in 20 s, and say which stage stalled
+/* PeerJS 1.5.5's default TURN hosts (eu-0/us-0.turn.peerjs.com) no longer resolve in DNS, so list ICE servers here.
+   STUN alone connects most home networks; a TURN relay is needed when either side is behind a strict NAT. */
+const ICE_SERVERS=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+const NET_DEBUG=/[?&]debug=1(&|$)/.test(location.search);   // ?debug=1: PeerJS logs everything to the console (F12)
+const peerOpts=()=>({config:{iceServers:ICE_SERVERS},debug:NET_DEBUG?3:0});
 function rnd(){try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;}catch(e){return Math.random();}}
 /* guest rejoin token survives a refresh: {code,token,at} in localStorage, used for the same code within 6 hours */
 const REJOIN_KEY='uatrop.rejoin',REJOIN_MS=6*3600*1000;
@@ -1615,7 +1623,7 @@ function updateNetUI(){
   $('#netChip').hidden=!on;
   if(on){
     const opp=NET.connected?`vs ${NET.oppName}`:(NET.mode==='host'?(NET.hadGuest?`${NET.oppName} disconnected`:'waiting for opponent'):'connecting');
-    const chip=(NET.mode==='host'?(NET.roomCode||'…'):'Online')+' · '+opp;
+    const chip=(NET.mode==='host'?(N.shortCode(NET.roomCode)||'…'):'Online')+' · '+opp;
     $('#netChipText').textContent=chip;$('#netChipText').title=(NET.mode==='host'?'Room code ':'')+chip;
   }
   $('#namesBtn').disabled=on;$('#namesBtn').hidden=on;   // online: names come from each player's own saved name
@@ -1650,13 +1658,13 @@ function netLost(){
   NET.lost=true;
   $('#lostTitle').textContent=`Connection to ${NET.oppName} lost`;
   $('#lostSub').textContent=NET.mode==='host'
-    ?`The match is kept. ${NET.oppName} can rejoin with room code ${NET.roomCode}.`
+    ?`The match is kept. ${NET.oppName} can rejoin with room code ${N.shortCode(NET.roomCode)}.`
     :'The match is kept by the host. Reconnect to pick up where you left off.';
   setNetStatus('');
   showOverlay('#netlost');updateNetUI();render();
 }
 function leaveOnline(restart){
-  stopHeartbeat();
+  stopHeartbeat();dialStop();
   const c=NET.conn,p=NET.peer;
   try{c&&c.close();}catch(e){}
   try{p&&p.destroy();}catch(e){}
@@ -1685,10 +1693,10 @@ function hostOnline(){
 }
 function hostRegister(){
   const code=N.makeCode(rnd);
-  NET.roomCode=code;$('#roomCode').textContent=code;$('#copyInvite').hidden=!inviteURL(code);
+  NET.roomCode=code;$('#roomCode').textContent=N.shortCode(code);$('#copyInvite').hidden=!inviteURL(code);
   setNetStatus('Connecting to the matchmaking server…');updateNetUI();
   let peer;
-  try{peer=new Peer(code);}catch(e){setNetStatus(netErrText(null));return;}
+  try{peer=new Peer(code,peerOpts());}catch(e){setNetStatus(netErrText(null));return;}
   NET.peer=peer;
   peer.on('open',()=>{if(NET.peer===peer&&!NET.connected)setNetStatus('Waiting for your opponent to join…');});
   peer.on('connection',c=>{if(NET.peer===peer)hostIncoming(c);else{try{c.close();}catch(e){}}});
@@ -1703,7 +1711,8 @@ function hostRegister(){
 function hostIncoming(c){
   let accepted=false;
   const kill=()=>{try{c.close();}catch(e){}};
-  const t=setTimeout(()=>{if(!accepted)kill();},10000);   // must say hello within 10 s
+  let t=setTimeout(()=>{if(!accepted)kill();},45000);   // the channel must open within 45 s...
+  c.on('open',()=>{clearTimeout(t);t=setTimeout(()=>{if(!accepted)kill();},10000);});   // ...then say hello within 10 s
   c.on('data',raw=>{
     if(accepted){if(c===NET.conn)hostOnMessage(raw);return;}
     const msg=N.checkMsg(raw,['hello']);if(!msg)return;
@@ -1749,36 +1758,57 @@ function joinOnline(){
 function joinConnect(){
   if(!hasPeer()){setNetStatus('Online play needs an internet connection');return;}
   const code=N.normCode($('#joinCode').value);
-  if(!code){setNetStatus('Enter the 5-character room code, e.g. uatrop-k7m2p.');return;}
+  if(!code){setNetStatus('Enter the 5-character room code, e.g. k7m2p.');return;}
   if(NET.mode!=='guest'||NET.roomCode!==code){leaveOnline(false);NET.mode='guest';NET.mySeat=1;NET.roomCode=code;NET.token=loadRejoin(code);
     showOverlay('#online');}   // leaveOnline hides the panel; keep it up so "Connecting…" and errors show
   updateNetUI();
   guestDial();
 }
+function dialFailText(stage){
+  if(stage==='broker')return 'Can’t reach the matchmaking server. Check your internet connection and try again.';
+  if(stage==='ice')return 'Found the room, but couldn’t connect to the host’s browser. One of your networks blocks direct connections (common on phone hotspots, work or school Wi-Fi, and VPNs). Try again, or put both devices on the same Wi-Fi.';
+  return 'The host’s browser didn’t answer. Check that the host’s page is still open, then try again.';
+}
+function dialStop(){if(NET.dialT){clearTimeout(NET.dialT);NET.dialT=null;}NET.dialStage=null;}
+function dialFail(stage){
+  dialStop();
+  const c=NET.conn;NET.conn=null;stopHeartbeat();try{c&&c.close();}catch(e){}
+  setNetStatus(dialFailText(stage));updateNetUI();
+}
 function guestDial(){
-  setNetStatus('Connecting…');
+  setNetStatus('Connecting…');dialStop();
+  NET.dialStage='broker';
+  NET.dialT=setTimeout(()=>{if(!NET.connected||NET.lost)dialFail(NET.dialStage);},DIAL_MS);
   const dial=()=>{
+    NET.dialStage='ice';setNetStatus('Connecting to the host…');
     const c=NET.peer.connect(NET.roomCode,{reliable:true,serialization:'json'});
     NET.conn=c;
     c.on('open',()=>{
       if(NET.conn!==c)return;
+      NET.dialStage='hello';
       const hello={t:'hello',v:1,name:NAMES[0]};if(NET.token)hello.token=NET.token;
       c.send(hello);startHeartbeat();
     });
     c.on('data',raw=>{if(NET.conn===c)guestOnMessage(raw);});
-    c.on('close',()=>{if(NET.conn!==c)return;if(NET.lost){NET.conn=null;stopHeartbeat();setNetStatus('Couldn’t reach the host. Try again.');}else netLost();});
-    c.on('error',()=>{if(NET.conn===c&&!NET.lost)netLost();});
+    c.on('close',()=>{if(NET.conn!==c)return;
+      if(NET.dialStage){dialFail(NET.dialStage);return;}
+      if(NET.lost){NET.conn=null;stopHeartbeat();setNetStatus('Couldn’t reach the host. Try again.');}else netLost();});
+    c.on('error',()=>{if(NET.conn!==c)return;
+      if(NET.dialStage){dialFail(NET.dialStage);return;}
+      if(!NET.lost)netLost();});
   };
   const p0=NET.peer;
   if(p0&&!p0.destroyed&&p0.open){dial();return;}
   try{p0&&p0.destroy();}catch(e){}
   let p;
-  try{p=new Peer();}catch(e){setNetStatus(netErrText(null));return;}
+  try{p=new Peer(peerOpts());}catch(e){dialStop();setNetStatus(netErrText(null));return;}
   NET.peer=p;
   p.on('open',()=>{if(NET.peer===p)dial();});
   p.on('disconnected',()=>brokerLost(p));
-  p.on('error',err=>{if(NET.peer!==p)return;setNetStatus(netErrText(err));
-    if(err&&err.type==='peer-unavailable'&&NET.conn){NET.conn=null;stopHeartbeat();}});
+  p.on('error',err=>{if(NET.peer!==p)return;
+    if(err&&err.type==='peer-unavailable'){dialStop();if(NET.conn){NET.conn=null;stopHeartbeat();}setNetStatus(netErrText(err));return;}
+    if(NET.dialStage==='broker'){dialStop();setNetStatus(netErrText(err));return;}
+    setNetStatus(netErrText(err));});
 }
 function guestIntent(msg){
   if(!NET.connected||S.over||S.current!==NET.mySeat)return;
@@ -1790,12 +1820,12 @@ function guestOnMessage(raw){
   switch(msg.t){
     case'ping':return;
     case'full':{
-      const c=NET.conn;NET.conn=null;stopHeartbeat();try{c&&c.close();}catch(e){}
+      dialStop();const c=NET.conn;NET.conn=null;stopHeartbeat();try{c&&c.close();}catch(e){}
       setNetStatus('That room already has two players.');return;
     }
     case'welcome':{
       const w=N.validateWelcome(msg);if(!w)return;
-      NET.oppName=w.hostName;NET.token=w.token;saveRejoin(NET.roomCode,w.token);NET.connected=true;NET.everConnected=true;NET.lost=false;
+      dialStop();NET.oppName=w.hostName;NET.token=w.token;saveRejoin(NET.roomCode,w.token);NET.connected=true;NET.everConnected=true;NET.lost=false;
       ['#online','#netlost'].forEach(hideOverlay);setNetStatus('');updateNetUI();return;
     }
     case'reject':
@@ -1852,11 +1882,11 @@ $('#lostRetry').onclick=()=>{
   if(NET.mode==='guest'){guestDial();return;}
   if(NET.mode==='host'){
     try{if(NET.peer&&!NET.peer.destroyed&&NET.peer.disconnected)NET.peer.reconnect();}catch(e){}
-    setNetStatus(`Waiting for ${NET.oppName} to rejoin with code ${NET.roomCode}…`);
+    setNetStatus(`Waiting for ${NET.oppName} to rejoin with code ${N.shortCode(NET.roomCode)}…`);
   }
 };
 $('#copyCode').onclick=()=>{
-  const code=NET.roomCode||'';
+  const code=N.shortCode(NET.roomCode);
   const fallback=()=>{
     const r=document.createRange();r.selectNodeContents($('#roomCode'));
     const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
