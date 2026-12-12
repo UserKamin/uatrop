@@ -241,6 +241,26 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 
 #banner.pulse{animation:bpulse 1s ease-out}
 @keyframes bpulse{0%{transform:scale(1)}30%{transform:scale(1.18);text-shadow:0 0 18px currentColor}100%{transform:scale(1)}}
 @media (max-width:900px){.seat,.seat.top{grid-template-columns:1fr;justify-items:center}.actions{flex-direction:row;flex-wrap:wrap;justify-content:center}#log{display:none}}
+/* ===== interactive feel: everything grey at rest; on hover it grows a little and turns gold ===== */
+:root{--btn:#26303b;--btn-bd:#ffffff24;--hov:#e0b54a;--hov-ink:#1a1405;--ease:cubic-bezier(.2,.8,.2,1)}
+.go,.hbtn,.abtn,.switch,#series,.linkbtn{transition:transform .18s var(--ease),background-color .18s,color .18s,border-color .18s,box-shadow .18s}
+.go,.go.alt,#cover[data-p] .go{background:var(--btn);color:var(--ink);border:1px solid var(--btn-bd)}
+.go:hover:not(:disabled),.go:focus-visible{background:var(--hov);color:var(--hov-ink);border-color:var(--hov);transform:scale(1.04);
+  box-shadow:0 8px 22px -8px color-mix(in srgb,var(--hov) 75%,transparent);outline:none}
+#cover[data-p="0"] .go:hover{background:var(--p1);border-color:var(--p1);box-shadow:0 8px 22px -8px var(--p1)}
+#cover[data-p="1"] .go:hover{background:var(--p2);border-color:var(--p2);box-shadow:0 8px 22px -8px var(--p2)}
+.hbtn,.abtn,.switch,#series{background:var(--btn);border-color:var(--btn-bd)}
+.hbtn:hover,.abtn:hover:not(:disabled),.switch:hover,#series:hover,
+.hbtn:focus-visible,.abtn:focus-visible,.switch:focus-visible{transform:scale(1.05);border-color:var(--hov);color:var(--hov);background:#2e3946;outline:none}
+.go:active:not(:disabled),.hbtn:active,.abtn:active:not(:disabled),.switch:active{transform:scale(.97);transition-duration:.06s}
+.linkbtn:hover,.linkbtn:focus-visible{color:var(--hov);outline:none}
+.seat.bottom .card:hover{transform:translateY(-6px) scale(1.04)}
+.seat.bottom .card.selected{transform:translateY(-16px) scale(1.04)}
+.slot.target:hover{transform:translateY(-4px) scale(1.05)}
+@media (prefers-reduced-motion:reduce){
+  .go:hover,.go:focus-visible,.hbtn:hover,.abtn:hover,.switch:hover,#series:hover,.go:active,.hbtn:active,.abtn:active,.switch:active{transform:none}
+  .seat.bottom .card:hover{transform:translateY(-6px)} .seat.bottom .card.selected{transform:translateY(-16px)} .slot.target:hover{transform:translateY(-4px)}
+}
 </style>
 </head>
 <body>
@@ -1337,8 +1357,8 @@ function showLobby(step){
   if(step==='local')$('#p2Name').value=NAMES[1]===DEFAULT_NAMES[1]?'':NAMES[1];
   ['#meShow','#localP1','#onlineMe'].forEach(id=>{$(id).textContent=NAMES[0];});
   render();showOverlay('#coin');
-  const f={name:'#meName',mode:'#modeLocal',local:'#p2Name',online:'#lobbyHost'}[step];
-  setTimeout(()=>{const el=$(f);if(el){el.focus();if(el.select&&el.value)el.select();}},60);
+  const f={name:'#meName',local:'#p2Name'}[step];   // focus text fields only; a focused button looked permanently highlighted
+  if(f)setTimeout(()=>{const el=$(f);if(el){el.focus();if(el.select&&el.value)el.select();}},60);
 }
 function nameContinue(){
   NAMES[0]=$('#meName').value.trim().slice(0,16)||DEFAULT_NAMES[0];saveNames();renderSeries();
