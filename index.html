@@ -1584,7 +1584,7 @@ const DIAL_MS=20000;   // guest: give up on a join that hasn't been welcomed in 
 const RELAY_URL=(()=>{
   try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){   // local testing only: ?relay=ws://127.0.0.1:8787
     const r=new URLSearchParams(location.search).get('relay');if(r&&/^wss?:\/\/[^\s"'<>]+$/.test(r))return r.replace(/\/$/,'');}}catch(e){}
-  return 'wss://uatrop-relay.RELAY_SUBDOMAIN.workers.dev';
+  return 'wss://uatrop-relay.userkamin.workers.dev';
 })();
 const NET_DEBUG=/[?&]debug=1(&|$)/.test(location.search);   // ?debug=1: log every relay frame to the console (F12)
 const dbg=(...a)=>{if(NET_DEBUG)console.log('[uatrop-net]',...a);};
