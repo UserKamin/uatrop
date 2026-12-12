@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uatrop</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232a2333'/%3E%3Cpath d='M30 34 L42 22 L58 22 L70 34 L50 66 Z' fill='%23e0b54a'/%3E%3Cpath d='M30 34 L42 22 L46 34 Z M46 34 L50 66 L38 34 Z' fill='%23fff' fill-opacity='.55'/%3E%3Cpath d='M70 34 L58 22 L54 34 Z' fill='%23000' fill-opacity='.3'/%3E%3Cpath d='M24 36 L22 48 L50 82 L78 48 L76 36' fill='none' stroke='%23e0b54a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M26 30 L20 22 M74 30 L80 22 M50 66 L50 90' stroke='%23e0b54a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M50 4 L53 12 L50 16 L47 12 Z M14 50 L22 53 L14 56 L6 53 Z M86 50 L94 53 L86 56 L78 53 Z' fill='%23e0b54a'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
+<style>
+[hidden]{display:none!important}   /* the hidden attribute must beat display:flex on buttons and chips */
+:root{
+  --bg:#0a0e13; --ink:#e9eef2; --muted:#8c9aa7;
+  --felt:#143524; --felt2:#0c2216; --rail:#3b2a1b; --rail2:#25190f;
+  --p1:#4a8dff; --p2:#ffaa33;
+  --blade:#b8322a; --bow:#2c7a4b; --armor:#9a6224; --staff:#7444c4; --relic:#e0b54a;
+  --paper:#f3efe6; --paperink:#1b1f24;
+  --slot-w:clamp(40px,min(6vw,8.6vh),82px); --slot-h:calc(var(--slot-w)*1.4);
+  --hand-w:clamp(56px,min(8.4vw,11.6vh),112px); --hand-h:calc(var(--hand-w)*1.4);
+  --opp-w:clamp(40px,min(5.2vw,7.4vh),74px); --opp-h:calc(var(--opp-w)*1.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 40%,#18222e 0%,var(--bg) 70%);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+.p0{color:var(--p1);font-weight:700} .p1{color:var(--p2);font-weight:700}
+
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:8px 14px;border-bottom:1px solid #ffffff14;flex:0 0 auto}
+.brand{font-weight:800;letter-spacing:.3em;font-size:15px;color:var(--muted);text-transform:uppercase}
+.hbtn.icon{padding:5px 8px;display:inline-flex;align-items:center}
+.hbtn.icon svg{width:18px;height:18px;display:block}
+.hbtn.ic{display:inline-flex;align-items:center;gap:6px}
+.hbtn.ic svg{width:16px;height:16px;flex:0 0 auto}
+@media (min-width:1280px){header{flex-wrap:nowrap}header>*{flex-shrink:0}#series,#netChip{flex-shrink:1}}
+@media (max-width:1359px){.hbtn.ic .t{display:none}.hbtn.ic{padding:6px 8px}}
+@media (max-width:1599px){.switch .t-long,#series .lbl{display:none}}
+@media (min-width:1600px){.switch .t-short{display:none}}
+@media (max-height:800px){.stage{padding:6px}.table{border-width:10px}.seat{padding:8px 18px}#log{top:52px}}
+#soundBtn[aria-pressed="false"] .on,#soundBtn[aria-pressed="true"] .off{display:none}
+#deckInfo{font-size:13px;color:var(--muted)}
+#series{font-size:14px;font-weight:700;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#series .lbl{color:var(--muted);font-weight:600;margin-right:6px}
+#banner{flex:1;text-align:center;font-weight:800;font-size:19px;letter-spacing:.06em;text-transform:uppercase;transition:color .3s;min-width:max-content;flex-shrink:0;white-space:nowrap}
+#banner[data-p="0"]{color:var(--p1)} #banner[data-p="1"]{color:var(--p2)}
+.hbtn{background:#ffffff10;color:var(--ink);border:1px solid #ffffff22;border-radius:8px;padding:6px 12px;font-size:13px}
+.hbtn:hover{background:#ffffff1c}
+.switch{display:flex;align-items:center;gap:10px;background:#ffffff10;border:1px solid #ffffff33;border-radius:999px;padding:5px 14px 5px 6px;color:var(--ink);font-size:14px;font-weight:700}
+.switch:hover{background:#ffffff1c}
+.switch .track{width:42px;height:24px;border-radius:999px;background:#ffffff26;position:relative;transition:background .2s}
+.switch .knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked="true"] .track{background:#3ad17a}
+.switch[aria-checked="true"] .knob{transform:translateX(18px)}
+
+/* stage + table */
+.stage{flex:1;display:flex;align-items:center;justify-content:center;perspective:1800px;min-height:0;padding:12px}
+.table{position:relative;width:min(1240px,96vw);height:100%;max-height:820px;border-radius:40px;
+  background:radial-gradient(ellipse at center,var(--felt) 0%,var(--felt2) 100%);
+  border:14px solid var(--rail);box-shadow:0 0 0 3px var(--rail2),0 30px 80px #000a,inset 0 0 80px #0008;
+  display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);transform-style:preserve-3d;transform-origin:50% 50%}
+.table.flipping{will-change:transform}
+.table.flipping .boardwrap{will-change:transform}
+
+/* seats: top is the mirror of bottom, so a half-turn lands exactly on the new layout */
+.seat{display:grid;grid-template-columns:200px 1fr 220px;align-items:center;gap:12px;padding:14px 22px;position:relative;transition:background .3s}
+.seat.top{align-self:start;grid-template-columns:220px 1fr 200px;border-bottom:1px dashed #ffffff18}
+.seat.bottom{align-self:end;border-top:1px dashed #ffffff18}
+.seat[data-p="0"]{--pc:var(--p1)} .seat[data-p="1"]{--pc:var(--p2)}
+.seat.active{background:linear-gradient(to top,color-mix(in srgb,var(--pc) 14%,transparent),transparent)}
+.seat.top.active{background:linear-gradient(to bottom,color-mix(in srgb,var(--pc) 14%,transparent),transparent)}
+.plate{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border-radius:12px;background:#0007;border:2px solid var(--pc)}
+.seat.active .plate{box-shadow:0 0 22px -4px var(--pc)}
+.who{font-weight:800;letter-spacing:.06em;color:var(--pc);text-transform:uppercase;font-size:15px;display:flex;align-items:center;gap:8px}
+.who::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--pc)}
+.score{font-size:34px;font-weight:800;line-height:1}
+.score small{font-size:13px;color:var(--muted);font-weight:600;margin-left:4px}
+.trades{font-size:12px;color:var(--muted)}
+.turnflag{font-size:11px;font-weight:800;letter-spacing:.1em;color:#000;background:var(--pc);border-radius:4px;padding:2px 6px;align-self:flex-start;visibility:hidden}
+.seat.active .turnflag{visibility:visible}
+.hand{display:flex;gap:12px;justify-content:center;min-height:var(--hand-h)}
+.seat.top .hand{gap:6px;min-height:var(--opp-h)}
+.actions{display:flex;flex-direction:column;gap:8px}
+.abtn{background:#ffffff12;color:var(--ink);border:1px solid #ffffff2a;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;text-align:left}
+.abtn:hover:not(:disabled){background:#ffffff22}
+.abtn:disabled{opacity:.35;cursor:not-allowed}
+#hint{font-size:12px;color:var(--muted);min-height:2.6em}
+
+/* board */
+.boardwrap{display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;position:relative;z-index:2}
+.board{display:flex;gap:clamp(3px,.6vw,9px);padding:16px;border-radius:18px;background:#00000030}
+.slot{position:relative;width:var(--slot-w);height:var(--slot-h);border-radius:9px;border:2px dashed #ffffff26;
+  display:flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s,border-color .15s}
+.slot-rank{font-weight:800;font-size:calc(var(--slot-w)*.34);color:#ffffff22}
+.slot.filled{border-color:transparent}
+.slot.filled .slot-rank{display:none}
+.slot.target{border:2px solid var(--pc,#fff);box-shadow:0 0 18px -2px var(--pc,#fff);cursor:pointer;background:color-mix(in srgb,var(--pc,#fff) 10%,transparent)}
+.slot.target:hover{transform:translateY(-4px)}
+.slot.steal{cursor:pointer}
+.slot.steal .card{box-shadow:0 0 0 3px var(--relic),0 0 22px var(--relic)}
+.slot.neighbor .card{transform:translateY(-6px);box-shadow:0 0 0 3px #fff,0 6px 16px #0008}
+.badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--pc,#fff);color:#000;font-weight:800;font-size:12px;padding:2px 7px;border-radius:999px;white-space:nowrap;z-index:3}
+.slot.steal .badge{background:var(--relic);color:#1a1405}
+.float{position:absolute;left:50%;top:0;transform:translateX(-50%);font-weight:900;font-size:22px;pointer-events:none;z-index:5;
+  animation:floatup 1.2s ease-out forwards;text-shadow:0 2px 8px #000}
+@keyframes floatup{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+
+/* cards */
+.card{position:relative;width:var(--hand-w);height:var(--hand-h);border-radius:10px;background:var(--paper);color:var(--paperink);
+  box-shadow:0 4px 12px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;
+  transition:transform .15s,box-shadow .15s;--sc:#555;--cw:var(--hand-w)}
+.slot .card{width:100%;height:100%;border-radius:8px;--cw:var(--slot-w)}
+.seat.top .card{width:var(--opp-w);height:var(--opp-h);border-radius:6px;--cw:var(--opp-w)}
+.card[data-suit="blade"]{--sc:var(--blade)} .card[data-suit="bow"]{--sc:var(--bow)}
+.card[data-suit="armor"]{--sc:var(--armor)} .card[data-suit="staff"]{--sc:var(--staff)}
+.card[data-suit="relic"]{--sc:var(--relic);background:#2a2333;color:#fff}
+.card[data-suit="relic"] .fname{color:var(--relic)}
+.card::before{content:"";position:absolute;inset:4px;border-radius:7px;border:2px solid color-mix(in srgb,var(--sc) 55%,transparent);pointer-events:none}
+/* art box is 60% of card width so the item stays inside the card border; the item scales with rank (--k = .7 + .3*rank/12) */
+.card .emb{width:calc(var(--cw)*.6);height:calc(var(--cw)*.6);color:var(--sc);display:block;flex:0 0 auto;transform:scale(var(--k,1));transform-origin:50% 50%}
+.card .rank{font-size:calc(var(--cw)*.22);font-weight:900;color:var(--sc);line-height:1.1}
+.card .name{font-size:calc(var(--cw)*.12);font-weight:800;letter-spacing:.15em;color:#fff;margin-top:2px}
+.card .fname{display:none;font-size:max(11px,calc(var(--cw)*.095));font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--sc) 65%,#000);margin-top:3px;white-space:nowrap}
+.seat.bottom .card .fname{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* hand cards: lift the centred stack clear of the bottom-right corner band */
+.seat.bottom .card{box-sizing:border-box;padding-bottom:calc(var(--cw)*.08 + 6px)}
+.seat.bottom .card .emb{margin:0 0 calc(var(--cw)*-.03)}
+@media (max-width:1439px),(max-height:800px){.card .fname{letter-spacing:.02em}}
+.card .corner{position:absolute;font-weight:800;font-size:calc(var(--cw)*.15);color:var(--sc);line-height:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+.card .corner svg{width:.95em;height:.95em}
+.card .tl{top:7px;left:8px} .card .br{bottom:7px;right:8px;transform:rotate(180deg)}
+.slot .card .tl,.seat.top .card .tl{top:4px;left:5px} .slot .card .br,.seat.top .card .br{bottom:4px;right:5px}
+.slot .card::before,.seat.top .card::before{inset:3px}
+.card.back{background:repeating-linear-gradient(45deg,#1d2633 0 8px,#243142 8px 16px);border:2px solid #3a4a5e}
+.card.back::before{border-color:#ffffff1a}
+.card.back > *{display:none}
+.card.back::after{content:"U";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffffff30;font-size:calc(var(--cw)*.3);letter-spacing:0}
+.seat.bottom .card{cursor:pointer}
+.seat.bottom .card:hover{transform:translateY(-6px)}
+.seat.bottom .card.selected{transform:translateY(-16px);box-shadow:0 0 0 3px var(--pc),0 10px 24px #000a}
+.seat.bottom .card.dead{filter:saturate(.35) brightness(.8)}
+.card.fresh::after{content:"NEW";position:absolute;top:-9px;right:-6px;background:#fff;color:#000;font-size:10px;font-weight:900;padding:1px 5px;border-radius:4px}
+/* owner ring: dark hairline separates the ring from any suit colour, then a 3px ring and a soft glow */
+.card.placed[data-owner="0"]{box-shadow:0 0 0 1px #000b,0 0 0 4px var(--p1),0 0 14px 3px color-mix(in srgb,var(--p1) 60%,transparent),0 4px 12px #0007}
+.card.placed[data-owner="1"]{box-shadow:0 0 0 1px #000b,0 0 0 4px var(--p2),0 0 14px 3px color-mix(in srgb,var(--p2) 60%,transparent),0 4px 12px #0007}
+.card.placed[data-owner="start"]{box-shadow:0 0 0 3px #ffffff55,0 4px 12px #0007}
+.card.just{animation:drop .35s ease-out}
+@keyframes drop{0%{transform:translateY(-30px) scale(1.15);opacity:.2}100%{transform:none;opacity:1}}
+
+/* log */
+#log{position:fixed;right:14px;top:60px;width:300px;max-height:40vh;overflow:auto;background:#000c;border:1px solid #ffffff1c;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45;z-index:10}
+#log h4{margin:0 0 6px;font-size:11px;letter-spacing:.15em;color:var(--muted)}
+#log .e{padding:2px 0;border-bottom:1px solid #ffffff0d}
+#log.hidden{display:none}
+.lg{width:1.05em;height:1.05em;vertical-align:-3px;margin-left:1px}
+
+/* overlays */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;background:#05080cf2;opacity:0;transition:opacity .25s}
+.overlay.show{display:flex}
+.overlay.vis{opacity:1}
+#cover{background:#05080c}
+/* lobby + coin flip: a side panel over a light dim, so the table stays in view (hands stay face down until Start match) */
+#coin{justify-content:flex-end;background:#05080c80;padding:0 28px}
+#coin .panel{width:min(340px,92vw);padding:24px 26px}
+#coin #coinStage{width:140px;height:140px;margin:8px auto 14px}
+#coin .coin{width:140px;height:140px}
+#coin .coin .face{font-size:54px}
+#coin #coinResult{font-size:24px}
+#lobby .lobbytitle{font-weight:900;letter-spacing:.35em;font-size:26px;margin:2px 0 0;padding-left:.35em}
+#lobby .go{width:100%;margin:4px 0 14px}
+.lobbyrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media (max-width:760px){#coin{justify-content:center;align-items:flex-end;padding:0 0 14px}}
+.panel{background:#121a24;border:1px solid #ffffff24;border-radius:18px;padding:28px 34px;max-width:640px;width:92vw;text-align:center}
+.big{font-size:56px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+#cover[data-p="0"] .big{color:var(--p1)} #cover[data-p="1"] .big{color:var(--p2)}
+#cover[data-p="0"] .panel{border-color:var(--p1)} #cover[data-p="1"] .panel{border-color:var(--p2)}
+.sub{color:var(--muted);margin:8px 0 22px;font-size:15px}
+.go{background:var(--ink);color:#000;border:0;border-radius:12px;padding:12px 34px;font-weight:800;font-size:16px;letter-spacing:.05em}
+.go:disabled{opacity:.3;cursor:default}
+#cover[data-p="0"] .go{background:var(--p1)} #cover[data-p="1"] .go{background:var(--p2)}
+#rules .panel,#scores .panel{text-align:left;max-height:86vh;overflow:auto}
+#rules h2,#scores h2{margin-top:0} #rules li{margin:4px 0;font-size:14px} #rules code{background:#ffffff14;padding:1px 5px;border-radius:4px}
+#final{font-size:42px;font-weight:900;margin:6px 0}
+#final.p0{color:var(--p1)} #final.p1{color:var(--p2)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 4px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.legend svg{width:30px;height:30px;flex:0 0 auto}
+.legend small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+
+/* coin flip */
+#coinStage{perspective:900px;width:170px;height:170px;margin:10px auto 18px}
+.coin{width:170px;height:170px;position:relative;transform-style:preserve-3d}
+.coin .face{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  backface-visibility:hidden;font-weight:900;font-size:64px;line-height:1;border:7px solid #0005;box-shadow:inset 0 0 0 5px #ffffff44,inset 0 -10px 24px #0005}
+.coin .face small{font-size:13px;letter-spacing:.2em;margin-top:4px}
+.coin .f1{background:radial-gradient(circle at 35% 30%,#c4dbff,var(--p1) 55%,#1c4fa8);color:#04121c}
+.coin .f2{background:radial-gradient(circle at 35% 30%,#ffe0ad,var(--p2) 55%,#93590c);color:#1c1004;transform:rotateX(180deg)}
+#coinResult{font-size:30px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;min-height:1.3em}
+#coinResult.p0{color:var(--p1)} #coinResult.p1{color:var(--p2)}
+
+/* names */
+.namegrid{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;text-align:left;margin:6px 0 22px}
+.namegrid input{background:#0b1118;color:var(--ink);border:1px solid #ffffff2e;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+.namegrid input:focus{outline:2px solid var(--p1);outline-offset:1px}
+#name1:focus{outline-color:var(--p2)}
+
+/* score tracker */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid #ffffff14;text-align:left}
+.tbl th{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tbl td.num{font-variant-numeric:tabular-nums;font-weight:700}
+.sumgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:6px 0 16px}
+.sumgrid div{background:#ffffff0a;border:1px solid #ffffff18;border-radius:12px;padding:10px;text-align:center}
+.sumgrid b{display:block;font-size:30px}
+.sumgrid span{font-size:12px;color:var(--muted)}
+
+/* online play */
+.hbtn[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+#netChip{display:inline-flex;align-items:center;gap:8px;font-size:13px;background:#3ad17a1a;border:1px solid #3ad17a55;border-radius:999px;padding:3px 4px 3px 12px}
+#netChip[hidden]{display:none}
+#netChip .hbtn{padding:3px 10px;border-radius:999px}
+#netChip{min-width:0;flex-shrink:1}
+#netChipText{min-width:0;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1359px){#netChipText{max-width:120px}}
+.roomcode{font-size:44px;font-weight:900;letter-spacing:.08em;margin:4px 0 10px;user-select:all;font-variant-numeric:tabular-nums}
+#joinCode{background:#0b1118;color:var(--ink);border:1px solid #ffffff2e;border-radius:10px;padding:10px 12px;font:inherit;font-size:20px;width:min(320px,80%);text-align:center;letter-spacing:.06em;margin:0 8px 8px 0}
+#online .row,#netlost .row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+#online [hidden]{display:none}
+#toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-10px);background:#121a24;border:2px solid var(--pc,#fff);color:var(--ink);font-weight:800;font-size:18px;letter-spacing:.04em;padding:10px 22px;border-radius:999px;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 30px #000a}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#banner.pulse{animation:bpulse 1s ease-out}
+@keyframes bpulse{0%{transform:scale(1)}30%{transform:scale(1.18);text-shadow:0 0 18px currentColor}100%{transform:scale(1)}}
+@media (max-width:900px){.seat,.seat.top{grid-template-columns:1fr;justify-items:center}.actions{flex-direction:row;flex-wrap:wrap;justify-content:center}#log{display:none}}
+</style>
+</head>
+<body>
+<!-- Gear suits: one symbol per suit and rank (g-<suit>-<rank>, 0=Ace..12=King) plus g-relic for Jokers. Colour comes from currentColor. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+<!-- 0 Pocket knife (folding, open) -->
+<symbol id="g-blade-0" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M40 44 L98 44 L112 50 Q98 60 62 60 L40 58 Z" fill="currentColor"/>
+<path d="M44 47 L96 47 L104 50 L44 51 Z" fill="#fff" fill-opacity=".45"/>
+<rect x="0" y="46" width="44" height="18" rx="9" fill="currentColor"/>
+<rect x="8" y="52" width="28" height="6" rx="3" fill="#000" fill-opacity=".3"/>
+<circle cx="40" cy="55" r="4" fill="#fff" fill-opacity=".55"/>
+</g></symbol>
+<!-- 1 Throwing knife -->
+<symbol id="g-blade-1" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M46 40 L112 50 L46 60 Z" fill="currentColor"/>
+<path d="M50 44 L104 50 L50 50 Z" fill="#fff" fill-opacity=".45"/>
+<rect x="10" y="45" width="40" height="10" fill="currentColor"/>
+<rect x="20" y="45" width="5" height="10" fill="#000" fill-opacity=".3"/>
+<rect x="32" y="45" width="5" height="10" fill="#000" fill-opacity=".3"/>
+<circle cx="4" cy="50" r="7" fill="none" stroke="currentColor" stroke-width="5"/>
+</g></symbol>
+<!-- 2 Dagger -->
+<symbol id="g-blade-2" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M44 40 L84 38 L112 50 L84 62 L44 60 Z" fill="currentColor"/>
+<path d="M48 44 L84 42 L104 50 L48 50 Z" fill="#fff" fill-opacity=".45"/>
+<rect x="36" y="32" width="8" height="36" rx="3" fill="currentColor"/>
+<rect x="12" y="44" width="26" height="12" rx="3" fill="currentColor"/>
+<rect x="18" y="44" width="5" height="12" fill="#000" fill-opacity=".3"/>
+<rect x="28" y="44" width="5" height="12" fill="#000" fill-opacity=".3"/>
+<circle cx="6" cy="50" r="7" fill="currentColor"/>
+</g></symbol>
+<!-- 3 Dirk -->
+<symbol id="g-blade-3" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M34 43 L114 50 L34 57 Z" fill="currentColor"/>
+<path d="M38 46 L104 50 L38 50 Z" fill="#fff" fill-opacity=".45"/>
+<ellipse cx="18" cy="50" rx="14" ry="9" fill="currentColor"/>
+<rect x="28" y="42" width="7" height="16" rx="3" fill="currentColor"/>
+<rect x="12" y="46" width="12" height="8" rx="3" fill="#000" fill-opacity=".3"/>
+<rect x="-2" y="40" width="7" height="20" rx="3" fill="currentColor"/>
+</g></symbol>
+<!-- 4 Short sword -->
+<symbol id="g-blade-4" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M36 40 L98 40 L114 50 L98 60 L36 60 Z" fill="currentColor"/>
+<path d="M40 44 L98 44 L106 50 L40 50 Z" fill="#fff" fill-opacity=".45"/>
+<rect x="30" y="33" width="8" height="34" rx="4" fill="currentColor"/>
+<rect x="10" y="45" width="22" height="10" fill="currentColor"/>
+<rect x="2" y="42" width="10" height="16" rx="5" fill="currentColor"/>
+</g></symbol>
+<!-- 5 Gladius (leaf blade) -->
+<symbol id="g-blade-5" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M38 45 Q66 43 88 37 Q104 40 114 50 Q104 60 88 63 Q66 57 38 55 Z" fill="currentColor"/>
+<path d="M42 48 Q66 46 88 41 Q100 44 106 50 L42 50 Z" fill="#fff" fill-opacity=".45"/>
+<ellipse cx="34" cy="50" rx="6" ry="14" fill="currentColor"/>
+<rect x="14" y="45" width="20" height="10" fill="currentColor"/>
+<rect x="20" y="45" width="4" height="10" fill="#000" fill-opacity=".3"/>
+<circle cx="6" cy="50" r="10" fill="currentColor"/>
+<circle cx="3" cy="46" r="4" fill="#fff" fill-opacity=".45"/>
+</g></symbol>
+<!-- 6 Cutlass (curved, basket guard) -->
+<symbol id="g-blade-6" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M34 42 Q76 26 113 50 Q78 42 34 58 Z" fill="currentColor"/>
+<path d="M38 45 Q74 31 100 43 Q74 38 38 50 Z" fill="#fff" fill-opacity=".45"/>
+<path d="M38 34 L38 62 Q32 78 6 66 L10 58 Q28 68 30 56 L30 34 Z" fill="currentColor"/>
+<rect x="8" y="45" width="24" height="10" fill="currentColor"/>
+<rect x="14" y="45" width="10" height="10" fill="#000" fill-opacity=".3"/>
+<circle cx="6" cy="51" r="6" fill="currentColor"/>
+</g></symbol>
+<!-- 7 Sabre (curved, knuckle bow) -->
+<symbol id="g-blade-7" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M34 44 Q78 28 114 50 Q80 40 34 55 Z" fill="currentColor"/>
+<path d="M40 47 Q76 35 100 45 Q76 39 40 50 Z" fill="#fff" fill-opacity=".45"/>
+<path d="M36 40 L36 60 Q30 72 6 54" fill="none" stroke="currentColor" stroke-width="4"/>
+<ellipse cx="36" cy="46" rx="4" ry="8" fill="currentColor"/>
+<rect x="8" y="46" width="28" height="8" rx="3" fill="currentColor"/>
+<circle cx="6" cy="50" r="5" fill="currentColor"/>
+</g></symbol>
+<!-- 8 Rapier (thin, swept hilt) -->
+<symbol id="g-blade-8" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M38 47 L114 50 L38 53 Z" fill="currentColor"/>
+<path d="M36 26 L36 74" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="36" cy="58" rx="9" ry="12" fill="none" stroke="currentColor" stroke-width="4"/>
+<path d="M36 64 Q26 80 6 56" fill="none" stroke="currentColor" stroke-width="4"/>
+<rect x="10" y="46" width="24" height="8" rx="3" fill="currentColor"/>
+<circle cx="6" cy="50" r="6" fill="currentColor"/>
+</g></symbol>
+<!-- 9 Longsword (cross guard) -->
+<symbol id="g-blade-9" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M38 44 L102 44 L114 50 L102 56 L38 56 Z" fill="currentColor"/>
+<rect x="42" y="48" width="56" height="4" fill="#000" fill-opacity=".3"/>
+<path d="M42 45 L100 45 L104 47 L42 47 Z" fill="#fff" fill-opacity=".45"/>
+<rect x="32" y="22" width="7" height="56" rx="3" fill="currentColor"/>
+<rect x="12" y="46" width="22" height="8" fill="currentColor"/>
+<circle cx="6" cy="50" r="7" fill="currentColor"/>
+<circle cx="6" cy="50" r="3" fill="#fff" fill-opacity=".45"/>
+</g></symbol>
+<!-- 10 Broadsword (wide blade) -->
+<symbol id="g-blade-10" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M36 36 L96 36 L113 50 L96 64 L36 64 Z" fill="currentColor"/>
+<path d="M40 40 L96 40 L104 47 L40 47 Z" fill="#fff" fill-opacity=".45"/>
+<rect x="28" y="28" width="10" height="44" rx="4" fill="currentColor"/>
+<rect x="12" y="44" width="18" height="12" fill="currentColor"/>
+<circle cx="6" cy="50" r="7" fill="currentColor"/>
+</g></symbol>
+<!-- 11 Bastard sword (long grip) -->
+<symbol id="g-blade-11" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M48 45 L104 45 L114 50 L104 55 L48 55 Z" fill="currentColor"/>
+<path d="M52 47 L102 47 L106 50 L52 50 Z" fill="#fff" fill-opacity=".45"/>
+<path d="M50 26 Q42 34 42 50 Q42 66 50 74" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+<rect x="6" y="46" width="36" height="8" fill="currentColor"/>
+<rect x="22" y="42" width="5" height="16" rx="2" fill="currentColor"/>
+<rect x="12" y="46" width="6" height="8" fill="#000" fill-opacity=".3"/>
+<rect x="31" y="46" width="6" height="8" fill="#000" fill-opacity=".3"/>
+<path d="M8 43 L8 57 L-4 50 Z" fill="currentColor"/>
+</g></symbol>
+<!-- 12 Greatsword (long blade with fuller, ricasso lugs, wide guard, two-hand grip, wheel pommel) -->
+<symbol id="g-blade-12" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M52 41 L100 41 L117 50 L100 59 L52 59 Z" fill="currentColor"/>
+<path d="M54 43.5 L100 43.5 L109 48 L54 48 Z" fill="#fff" fill-opacity=".45"/>
+<rect x="58" y="49" width="40" height="3" fill="#000" fill-opacity=".3"/>
+<rect x="42" y="45" width="12" height="10" fill="currentColor"/>
+<path d="M50 45 L54 36 L57 41 Z M50 55 L54 64 L57 59 Z" fill="currentColor"/>
+<rect x="35" y="29" width="8" height="42" rx="3" fill="currentColor"/>
+<circle cx="39" cy="28" r="4.5" fill="currentColor"/>
+<circle cx="39" cy="72" r="4.5" fill="currentColor"/>
+<rect x="10" y="46" width="26" height="8" rx="2" fill="currentColor"/>
+<rect x="16" y="46" width="3" height="8" fill="#000" fill-opacity=".3"/>
+<rect x="23" y="46" width="3" height="8" fill="#000" fill-opacity=".3"/>
+<rect x="30" y="46" width="3" height="8" fill="#000" fill-opacity=".3"/>
+<circle cx="6" cy="50" r="7" fill="currentColor"/>
+<circle cx="6" cy="50" r="3" fill="#fff" fill-opacity=".45"/>
+</g></symbol>
+<!-- Slingshot -->
+<symbol id="g-bow-0" viewBox="0 0 100 100"><path d="M50 64 L22 16 M50 64 L78 16" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/><rect x="43" y="58" width="14" height="36" rx="5" fill="currentColor"/><path d="M22 18 Q34 50 50 47 Q66 50 78 18" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><ellipse cx="50" cy="47" rx="7" ry="5" fill="currentColor"/><rect x="46" y="64" width="4" height="24" rx="2" fill="#fff" fill-opacity=".5"/></symbol>
+<!-- Toy bow -->
+<symbol id="g-bow-1" viewBox="0 0 100 100"><path d="M36 20 Q76 50 36 80" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/><path d="M36 20 L36 80" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M22 50 L74 50" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/><path d="M74 36 A14 14 0 0 1 74 64 Z" fill="currentColor"/><circle cx="22" cy="50" r="5" fill="currentColor"/><path d="M78 42 Q84 46 84 50" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/></symbol>
+<!-- Hand crossbow -->
+<symbol id="g-bow-2" viewBox="0 0 100 100"><path d="M12 34 Q50 16 88 34" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/><path d="M12 34 L50 46 L88 34" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><rect x="44" y="20" width="12" height="46" rx="3" fill="currentColor"/><path d="M44 60 L56 60 L66 92 L50 94 Z" fill="currentColor"/><path d="M50 22 L50 8" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><path d="M44 12 L50 4 L56 12 Z" fill="currentColor"/><path d="M42 66 Q36 76 46 78" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><rect x="47" y="24" width="3" height="34" fill="#fff" fill-opacity=".5"/></symbol>
+<!-- Shortbow -->
+<symbol id="g-bow-3" viewBox="0 0 100 100"><path d="M40 14 Q90 50 40 86" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/><path d="M40 14 L40 86" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><rect x="58" y="40" width="12" height="20" rx="3" fill="currentColor"/><path d="M50 24 Q60 32 62 38" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- Hunting bow -->
+<symbol id="g-bow-4" viewBox="0 0 100 100"><path d="M10 92 L30 8" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/><path d="M40 18 Q82 50 40 82" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/><path d="M40 18 L40 82" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M24 50 L76 50" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><path d="M72 40 L94 50 L72 60 Z" fill="currentColor"/><path d="M14 43 L26 43 L32 50 L26 57 L14 57 L20 50 Z" fill="currentColor"/><rect x="56" y="42" width="10" height="16" rx="3" fill="currentColor"/></symbol>
+<!-- Recurve bow -->
+<symbol id="g-bow-5" viewBox="0 0 100 100"><path d="M62 6 Q44 6 42 18 C78 30 78 70 42 82 Q44 94 62 94" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/><path d="M42 18 L42 82" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><rect x="58" y="42" width="12" height="16" rx="3" fill="currentColor"/><path d="M54 28 Q62 34 64 40" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- Horse bow -->
+<symbol id="g-bow-6" viewBox="0 0 100 100"><path d="M34 24 Q64 26 62 44 Q56 50 62 56 Q64 74 34 76" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/><path d="M34 24 L60 8 M34 76 L60 92" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/><path d="M34 24 L34 76" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M42 30 Q54 32 56 40" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- Composite bow -->
+<symbol id="g-bow-7" viewBox="0 0 100 100"><path d="M52 6 Q40 8 38 14 Q88 50 38 86 Q40 92 52 94" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="11"/><path d="M38 14 L38 86" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M44 18 Q76 40 70 50 Q76 60 44 82" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><path d="M48 26 L56 20 M62 40 L70 36 M62 60 L70 64 M48 74 L56 80" stroke="#000" stroke-opacity=".35" stroke-width="4"/></symbol>
+<!-- Flatbow -->
+<symbol id="g-bow-8" viewBox="0 0 100 100"><path d="M36 6 L46 6 Q86 26 72 44 L72 56 Q86 74 46 94 L36 94 Q66 76 60 56 L60 44 Q66 24 36 6 Z" fill="currentColor"/><path d="M38 8 L38 92" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><rect x="58" y="42" width="16" height="16" rx="2" fill="currentColor"/><path d="M50 14 Q70 26 68 38" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- Crossbow -->
+<symbol id="g-bow-9" viewBox="0 0 100 100"><path d="M8 28 Q50 12 92 28" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/><path d="M8 28 L50 42 L92 28" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><rect x="44" y="14" width="12" height="66" rx="3" fill="currentColor"/><path d="M44 76 L56 76 L64 94 L36 94 Z" fill="currentColor"/><path d="M44 58 Q36 64 44 70" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M42 14 Q50 2 58 14" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><rect x="47" y="18" width="3" height="56" fill="#fff" fill-opacity=".5"/></symbol>
+<!-- Heavy crossbow -->
+<symbol id="g-bow-10" viewBox="0 0 100 100"><path d="M6 30 Q50 10 94 30" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/><path d="M8 30 L50 44 L92 30" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><rect x="42" y="12" width="16" height="70" rx="3" fill="currentColor"/><path d="M42 78 L58 78 L66 94 L34 94 Z" fill="currentColor"/><circle cx="50" cy="64" r="10" fill="currentColor"/><path d="M50 64 L82 64 L82 76" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/><circle cx="50" cy="64" r="4" fill="#000" fill-opacity=".35"/><rect x="45" y="16" width="3" height="38" fill="#fff" fill-opacity=".5"/></symbol>
+<!-- War bow -->
+<symbol id="g-bow-11" viewBox="0 0 100 100"><path d="M32 6 Q100 50 32 94" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/><path d="M32 6 L32 94" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><rect x="56" y="36" width="18" height="28" rx="4" fill="currentColor"/><path d="M58 42 L72 42 M58 50 L72 50 M58 58 L72 58" stroke="#000" stroke-opacity=".35" stroke-width="3"/><path d="M42 16 Q56 26 60 34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- Longbow -->
+<symbol id="g-bow-12" viewBox="0 0 100 100"><path d="M28 5 Q104 50 28 95" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/><path d="M28 5 L28 95" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M10 50 L86 50" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><path d="M84 43 L96 50 L84 57 Z" fill="currentColor"/><path d="M5 44 L14 44 L20 50 L14 56 L5 56 L10 50 Z" fill="currentColor"/><path d="M38 14 Q52 24 56 32" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- 0: Gloves -->
+<symbol id="g-armor-0" viewBox="0 0 100 100"><path fill="currentColor" d="M9 50H39V74H9Z"/><path d="M13 52V24M20 52V16M27 52V18M34 52V26M38 62L46 46" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="7" y="74" width="34" height="16" rx="3" fill="currentColor"/><rect x="7" y="80" width="34" height="4" fill="#000" fill-opacity="0.3"/><path fill="currentColor" d="M91 50H61V74H91Z"/><path d="M87 52V24M80 52V16M73 52V18M66 52V26M62 62L54 46" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="59" y="74" width="34" height="16" rx="3" fill="currentColor"/><rect x="59" y="80" width="34" height="4" fill="#000" fill-opacity="0.3"/><path fill="#fff" fill-opacity="0.45" d="M11 54H19V70H11Z"/><path fill="#fff" fill-opacity="0.45" d="M63 54H71V70H63Z"/></symbol>
+<!-- 1: Boots -->
+<symbol id="g-armor-1" viewBox="0 0 100 100"><path fill="currentColor" d="M28 10H46V90H6V78Q6 66 18 64H28Z"/><path fill="currentColor" d="M54 10H72V64H82Q94 66 94 78V90H54Z"/><rect x="6" y="84" width="40" height="6" fill="#000" fill-opacity="0.3"/><rect x="54" y="84" width="40" height="6" fill="#000" fill-opacity="0.3"/><rect x="26" y="10" width="22" height="8" rx="2" fill="currentColor"/><rect x="52" y="10" width="22" height="8" rx="2" fill="currentColor"/><path fill="#fff" fill-opacity="0.45" d="M31 20H37V60H31Z"/><path fill="#fff" fill-opacity="0.45" d="M57 20H63V60H57Z"/></symbol>
+<!-- 2: Bracers -->
+<symbol id="g-armor-2" viewBox="0 0 100 100"><path fill="currentColor" d="M8 12H42L37 88H13Z"/><path d="M19 26L31 38M31 26L19 38M19 50L31 62M31 50L19 62" stroke="#000" stroke-opacity=".35" stroke-width="3" fill="none"/><rect x="6" y="16" width="38" height="5" rx="2" fill="currentColor"/><rect x="11" y="76" width="28" height="5" rx="2" fill="#000" fill-opacity="0.3"/><path fill="currentColor" d="M58 12H92L87 88H63Z"/><path d="M69 26L81 38M81 26L69 38M69 50L81 62M81 50L69 62" stroke="#000" stroke-opacity=".35" stroke-width="3" fill="none"/><rect x="56" y="16" width="38" height="5" rx="2" fill="currentColor"/><rect x="61" y="76" width="28" height="5" rx="2" fill="#000" fill-opacity="0.3"/><path fill="#fff" fill-opacity="0.45" d="M12 24H17V72H14Z"/><path fill="#fff" fill-opacity="0.45" d="M62 24H67V72H64Z"/></symbol>
+<!-- 3: Leather cap -->
+<symbol id="g-armor-3" viewBox="0 0 100 100"><path fill="currentColor" d="M14 70Q12 14 50 14Q88 14 86 70Z"/><rect x="8" y="64" width="84" height="16" rx="5" fill="currentColor"/><path d="M50 16V64" stroke="#000" stroke-opacity=".3" stroke-width="3"/><circle cx="50" cy="12" r="6" fill="currentColor"/><path fill="#fff" fill-opacity="0.45" d="M22 56Q22 26 44 22Q30 34 30 56Z"/><rect x="8" y="76" width="84" height="4" fill="#000" fill-opacity="0.3"/></symbol>
+<!-- 4: Leather vest -->
+<symbol id="g-armor-4" viewBox="0 0 100 100"><path fill="currentColor" d="M28 8H40Q42 28 50 36Q58 28 60 8H72L74 22Q78 36 90 38L88 92H12L10 38Q22 36 26 22Z"/><path d="M50 38V92" stroke="#000" stroke-opacity=".35" stroke-width="4"/><path d="M44 44L56 52L44 60L56 68L44 76L56 84" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none"/><path fill="#fff" fill-opacity="0.4" d="M16 42Q24 40 28 30V86H18Z"/></symbol>
+<!-- 5: Gambeson -->
+<symbol id="g-armor-5" viewBox="0 0 100 100"><path fill="currentColor" d="M38 8Q50 16 62 8L76 12L94 64L82 68L74 42V94H26V42L18 68L6 64L24 12Z"/><path d="M26 30H74M26 44H74M26 58H74M26 72H74M26 86H74M50 14V94M14 40L22 37M78 37L86 40M10 52L19 49M81 49L90 52" stroke="#000" stroke-opacity=".3" stroke-width="3" fill="none"/><path fill="#fff" fill-opacity="0.4" d="M30 18H44V28H30Z"/><path fill="#fff" fill-opacity="0.4" d="M30 32H44V42H30Z"/></symbol>
+<!-- 6: Iron helm -->
+<symbol id="g-armor-6" viewBox="0 0 100 100"><path fill="currentColor" d="M14 60Q14 8 50 8Q86 8 86 60V82Q86 92 76 92H70V58Q50 52 30 58V92H24Q14 92 14 82Z"/><rect x="12" y="46" width="76" height="10" rx="3" fill="currentColor"/><rect x="45" y="46" width="10" height="40" rx="3" fill="currentColor"/><rect x="12" y="52" width="76" height="4" fill="#000" fill-opacity="0.3"/><path fill="#fff" fill-opacity="0.5" d="M22 42Q24 18 46 14Q32 24 30 42Z"/></symbol>
+<!-- 7: Chainmail shirt -->
+<symbol id="g-armor-7" viewBox="0 0 100 100"><path fill="currentColor" d="M34 8Q50 18 66 8L92 22L86 42L76 38V90L70 94L64 90L58 94L52 90L46 94L40 90L34 94L28 90L24 90V38L14 42L8 22Z"/><path fill="#fff" fill-opacity="0.55" d="M34.4 26a2.4 2.4 0 1 0 0 .01ZM42.4 26a2.4 2.4 0 1 0 0 .01ZM50.4 26a2.4 2.4 0 1 0 0 .01ZM58.4 26a2.4 2.4 0 1 0 0 .01ZM66.4 26a2.4 2.4 0 1 0 0 .01ZM34.4 34a2.4 2.4 0 1 0 0 .01ZM42.4 34a2.4 2.4 0 1 0 0 .01ZM50.4 34a2.4 2.4 0 1 0 0 .01ZM58.4 34a2.4 2.4 0 1 0 0 .01ZM66.4 34a2.4 2.4 0 1 0 0 .01ZM34.4 42a2.4 2.4 0 1 0 0 .01ZM42.4 42a2.4 2.4 0 1 0 0 .01ZM50.4 42a2.4 2.4 0 1 0 0 .01ZM58.4 42a2.4 2.4 0 1 0 0 .01ZM66.4 42a2.4 2.4 0 1 0 0 .01ZM34.4 50a2.4 2.4 0 1 0 0 .01ZM42.4 50a2.4 2.4 0 1 0 0 .01ZM50.4 50a2.4 2.4 0 1 0 0 .01ZM58.4 50a2.4 2.4 0 1 0 0 .01ZM66.4 50a2.4 2.4 0 1 0 0 .01ZM34.4 58a2.4 2.4 0 1 0 0 .01ZM42.4 58a2.4 2.4 0 1 0 0 .01ZM50.4 58a2.4 2.4 0 1 0 0 .01ZM58.4 58a2.4 2.4 0 1 0 0 .01ZM66.4 58a2.4 2.4 0 1 0 0 .01ZM34.4 66a2.4 2.4 0 1 0 0 .01ZM42.4 66a2.4 2.4 0 1 0 0 .01ZM50.4 66a2.4 2.4 0 1 0 0 .01ZM58.4 66a2.4 2.4 0 1 0 0 .01ZM66.4 66a2.4 2.4 0 1 0 0 .01ZM34.4 74a2.4 2.4 0 1 0 0 .01ZM42.4 74a2.4 2.4 0 1 0 0 .01ZM50.4 74a2.4 2.4 0 1 0 0 .01ZM58.4 74a2.4 2.4 0 1 0 0 .01ZM66.4 74a2.4 2.4 0 1 0 0 .01ZM34.4 82a2.4 2.4 0 1 0 0 .01ZM42.4 82a2.4 2.4 0 1 0 0 .01ZM50.4 82a2.4 2.4 0 1 0 0 .01ZM58.4 82a2.4 2.4 0 1 0 0 .01ZM66.4 82a2.4 2.4 0 1 0 0 .01ZM34.4 90a2.4 2.4 0 1 0 0 .01ZM42.4 90a2.4 2.4 0 1 0 0 .01ZM50.4 90a2.4 2.4 0 1 0 0 .01ZM58.4 90a2.4 2.4 0 1 0 0 .01ZM66.4 90a2.4 2.4 0 1 0 0 .01ZM18.4 28a2.4 2.4 0 1 0 0 .01ZM24.4 22a2.4 2.4 0 1 0 0 .01ZM86.4 28a2.4 2.4 0 1 0 0 .01ZM80.4 22a2.4 2.4 0 1 0 0 .01Z"/></symbol>
+<!-- 8: Pauldrons -->
+<symbol id="g-armor-8" viewBox="0 0 100 100"><path fill="currentColor" d="M6 52Q8 14 40 18V46Q24 44 6 52Z"/><path fill="currentColor" d="M6 60Q24 51 40 53V68Q26 66 9 74Z"/><path fill="currentColor" d="M11 82Q26 74 40 75V88Q28 86 14 94Z"/><path fill="currentColor" d="M94 52Q92 14 60 18V46Q76 44 94 52Z"/><path fill="currentColor" d="M94 60Q76 51 60 53V68Q74 66 91 74Z"/><path fill="currentColor" d="M89 82Q74 74 60 75V88Q72 86 86 94Z"/><path fill="#fff" fill-opacity="0.5" d="M12 40Q16 24 32 22Q20 30 20 40Z"/><path fill="#fff" fill-opacity="0.5" d="M88 40Q84 24 68 22Q80 30 80 40Z"/></symbol>
+<!-- 9: Breastplate -->
+<symbol id="g-armor-9" viewBox="0 0 100 100"><path fill="currentColor" d="M24 8Q50 26 76 8L90 16Q74 28 80 46Q84 76 72 88H28Q16 76 20 46Q26 28 10 16Z"/><path fill="#fff" fill-opacity="0.45" d="M28 28Q34 30 38 30V72H32Q27 58 28 40Z"/><path d="M50 20V86" stroke="#000" stroke-opacity=".3" stroke-width="3"/><rect x="24" y="84" width="52" height="8" rx="3" fill="currentColor"/><rect x="24" y="88" width="52" height="4" fill="#000" fill-opacity="0.3"/></symbol>
+<!-- 10: Half plate -->
+<symbol id="g-armor-10" viewBox="0 0 100 100"><path fill="currentColor" d="M34 12Q50 20 66 12L70 22Q72 48 66 64H34Q28 48 30 22Z"/><path fill="currentColor" d="M32 14Q8 12 6 40L20 44Q22 30 34 28Z"/><path fill="currentColor" d="M68 14Q92 12 94 40L80 44Q78 30 66 28Z"/><path fill="currentColor" d="M8 46L20 50L18 62L8 58Z"/><path fill="currentColor" d="M92 46L80 50L82 62L92 58Z"/><path fill="currentColor" d="M32 66H68L76 92H24Z"/><path d="M30 75H70M27 84H73M50 22V62" stroke="#000" stroke-opacity=".3" stroke-width="3"/><path fill="#fff" fill-opacity="0.45" d="M34 24Q42 26 47 26V60H37Q32 46 34 26Z"/></symbol>
+<!-- 11: Full plate -->
+<symbol id="g-armor-11" viewBox="0 0 100 100"><path fill="currentColor" d="M42 20V10Q42 4 50 4Q58 4 58 10V20Z"/><rect x="43" y="11" width="14" height="4" fill="#000" fill-opacity="0.35"/><path fill="currentColor" d="M36 20H64L66 50L62 58H38L34 50Z"/><path fill="currentColor" d="M36 20Q22 20 22 32L22 60H31L33 30Z"/><path fill="currentColor" d="M64 20Q78 20 78 32L78 60H69L67 30Z"/><path fill="currentColor" d="M37 56H49V86H33V82L37 80Z"/><path fill="currentColor" d="M51 56H63V80L67 82V86H51Z"/><path d="M50 88V92" stroke="currentColor" stroke-width="4"/><rect x="28" y="91" width="44" height="5" rx="2" fill="currentColor"/><path d="M50 22V56M34 58H66M22 42H31M69 42H78M36 72H48M52 72H64" stroke="#000" stroke-opacity=".3" stroke-width="3" fill="none"/><path fill="#fff" fill-opacity="0.45" d="M39 24H46V48H40Z"/></symbol>
+<!-- 12: Knight's full set -->
+<symbol id="g-armor-12" viewBox="0 0 100 100"><path fill="currentColor" d="M58 32L80 36L88 90L66 86Z"/><path fill="#000" fill-opacity=".3" d="M58 32L80 36L88 90L66 86Z"/><path fill="currentColor" d="M50 13Q56 4 68 5Q62 9 58 15Z"/><path fill="currentColor" d="M39 13H61V27Q61 32 56 32H44Q39 32 39 27Z"/><rect x="42" y="19" width="16" height="3" fill="#000" fill-opacity=".35"/><path fill="currentColor" d="M36 33H64L66 60H34Z"/><path fill="currentColor" d="M64 34Q73 35 73 44V62H66Z"/><path fill="currentColor" d="M36 60H49V90H32V86L36 85Z"/><path fill="currentColor" d="M51 60H64V85L68 86V90H51Z"/><path d="M50 35V58M35 58H65" stroke="#000" stroke-opacity=".3" stroke-width="3" fill="none"/><path fill="currentColor" d="M10 38H40V54Q40 74 25 88Q10 74 10 54Z"/><path fill="#000" fill-opacity=".25" d="M10 38H40V54Q40 74 25 88Z"/><path fill="#fff" fill-opacity=".55" d="M23 42H27V78H23ZM14 52H36V56H14Z"/><path fill="#fff" fill-opacity=".45" d="M43 15H47V29H43Z"/></symbol>
+<!-- 0 Twig wand -->
+<symbol id="g-staff-0" viewBox="0 0 100 100"><path d="M50 95 L50 52 L36 20 M50 52 L62 34" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 34 C60 18 72 8 88 6 C88 22 78 34 62 34 Z" fill="currentColor"/><path d="M66 28 C68 20 74 14 82 11" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><path d="M36 20 L30 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+<!-- 1 Carved wand -->
+<symbol id="g-staff-1" viewBox="0 0 100 100"><path d="M38 95 L62 95 L55 14 Q50 4 45 14 Z" fill="currentColor"/><rect x="35" y="60" width="30" height="6" rx="2" fill="currentColor"/><rect x="39" y="72" width="22" height="5" fill="#000" fill-opacity=".3"/><rect x="38" y="83" width="24" height="5" fill="#000" fill-opacity=".3"/><path d="M47 16 L45 56" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- 2 Rod -->
+<symbol id="g-staff-2" viewBox="0 0 100 100"><rect x="45" y="22" width="10" height="73" rx="4" fill="currentColor"/><circle cx="50" cy="20" r="14" fill="currentColor"/><circle cx="45" cy="15" r="5" fill="#fff" fill-opacity=".55"/><rect x="47" y="40" width="3" height="48" fill="#fff" fill-opacity=".4"/></symbol>
+<!-- 3 Sceptre -->
+<symbol id="g-staff-3" viewBox="0 0 100 100"><rect x="45" y="44" width="10" height="51" rx="4" fill="currentColor"/><path d="M26 42 L22 12 L36 26 L50 6 L64 26 L78 12 L74 42 Z" fill="currentColor"/><rect x="28" y="36" width="44" height="9" rx="3" fill="#000" fill-opacity=".3"/><circle cx="50" cy="28" r="6" fill="#fff" fill-opacity=".6"/><circle cx="50" cy="90" r="6" fill="currentColor"/></symbol>
+<!-- 4 Crystal rod -->
+<symbol id="g-staff-4" viewBox="0 0 100 100"><rect x="45" y="44" width="10" height="51" rx="4" fill="currentColor"/><path d="M50 5 L64 20 L60 46 L40 46 L36 20 Z" fill="currentColor"/><path d="M50 5 L36 20 L46 22 Z M46 22 L40 46 L50 46 Z" fill="#fff" fill-opacity=".55"/><path d="M50 5 L64 20 L54 22 Z" fill="#000" fill-opacity=".25"/><rect x="40" y="46" width="20" height="6" rx="2" fill="currentColor"/></symbol>
+<!-- 5 Short staff -->
+<symbol id="g-staff-5" viewBox="0 0 100 100"><rect x="41" y="24" width="18" height="62" rx="6" fill="currentColor"/><ellipse cx="50" cy="17" rx="15" ry="13" fill="currentColor"/><circle cx="44" cy="12" r="5" fill="#fff" fill-opacity=".55"/><rect x="37" y="27" width="26" height="7" rx="3" fill="currentColor"/><rect x="37" y="31" width="26" height="3" fill="#000" fill-opacity=".3"/><path d="M41 52L59 57M41 61L59 66M41 70L59 75" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/><rect x="45" y="37" width="4" height="13" fill="#fff" fill-opacity=".45"/><path d="M39 83H61L57 96H43Z" fill="currentColor"/><rect x="40" y="85" width="20" height="3" fill="#000" fill-opacity=".3"/></symbol>
+<!-- 6 Quarterstaff -->
+<symbol id="g-staff-6" viewBox="0 0 100 100"><rect x="45" y="4" width="10" height="92" rx="4" fill="currentColor"/><rect x="41" y="4" width="18" height="13" rx="3" fill="currentColor"/><rect x="41" y="13" width="18" height="3" fill="#000" fill-opacity=".3"/><rect x="41" y="83" width="18" height="13" rx="3" fill="currentColor"/><rect x="41" y="84" width="18" height="3" fill="#000" fill-opacity=".3"/><rect x="42" y="40" width="16" height="22" rx="2" fill="currentColor"/><path d="M42 44L58 48M42 51L58 55M42 58L58 62" stroke="#000" stroke-opacity=".3" stroke-width="3"/><rect x="47" y="19" width="3" height="19" fill="#fff" fill-opacity=".45"/><rect x="47" y="64" width="3" height="17" fill="#fff" fill-opacity=".45"/></symbol>
+<!-- 7 Crooked staff -->
+<symbol id="g-staff-7" viewBox="0 0 100 100"><path d="M48 90 Q42 78 50 68 Q58 56 50 44 Q44 34 48 24 Q54 8 70 10 Q84 14 80 30 Q76 40 66 36" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="62" r="6" fill="currentColor"/><circle cx="47" cy="40" r="5" fill="currentColor"/><path d="M52 18 Q58 12 66 13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- 8 Orb staff -->
+<symbol id="g-staff-8" viewBox="0 0 100 100"><rect x="45" y="44" width="10" height="51" rx="4" fill="currentColor"/><path d="M50 50 Q30 44 28 22 M50 50 Q70 44 72 22 M50 50 L50 38" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="25" r="16" fill="currentColor"/><circle cx="50" cy="25" r="16" fill="#000" fill-opacity=".15"/><circle cx="44" cy="19" r="6" fill="#fff" fill-opacity=".6"/></symbol>
+<!-- 9 Runed staff -->
+<symbol id="g-staff-9" viewBox="0 0 100 100"><path d="M42 20 L50 5 L58 20 L58 95 L42 95 Z" fill="currentColor"/><path d="M44 28 L52 34 L44 40 Z M56 46 L48 52 L56 58 Z M44 64 L52 70 L44 76 Z" fill="#fff" fill-opacity=".6"/><rect x="40" y="84" width="20" height="5" fill="#000" fill-opacity=".3"/><rect x="40" y="18" width="20" height="5" fill="#000" fill-opacity=".3"/></symbol>
+<!-- 10 Winged staff -->
+<symbol id="g-staff-10" viewBox="0 0 100 100"><rect x="45" y="30" width="10" height="65" rx="4" fill="currentColor"/><path d="M46 30 C34 10 18 10 6 14 C14 20 16 24 12 28 C20 28 22 32 20 36 C30 34 40 36 46 40 Z" fill="currentColor"/><path d="M54 30 C66 10 82 10 94 14 C86 20 84 24 88 28 C80 28 78 32 80 36 C70 34 60 36 54 40 Z" fill="currentColor"/><circle cx="50" cy="24" r="9" fill="currentColor"/><circle cx="47" cy="21" r="3.5" fill="#fff" fill-opacity=".6"/><path d="M40 24 C32 16 24 15 16 16" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></symbol>
+<!-- 11 Crescent staff -->
+<symbol id="g-staff-11" viewBox="0 0 100 100"><rect x="45" y="40" width="10" height="55" rx="4" fill="currentColor"/><path d="M20 8 C20 36 36 48 50 48 C64 48 80 36 80 8 C72 30 60 36 50 36 C40 36 28 30 20 8 Z" fill="currentColor"/><path d="M24 16 C28 28 36 36 46 40" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="20" r="6" fill="currentColor"/><rect x="40" y="52" width="20" height="6" rx="2" fill="currentColor"/></symbol>
+<!-- 12 Grand staff -->
+<symbol id="g-staff-12" viewBox="0 0 100 100"><rect x="46" y="36" width="8" height="59" rx="3" fill="currentColor"/><circle cx="50" cy="22" r="17" fill="none" stroke="currentColor" stroke-width="6"/><path d="M50 10 L59 22 L50 34 L41 22 Z" fill="currentColor"/><path d="M50 10 L41 22 L50 22 Z" fill="#fff" fill-opacity=".6"/><path d="M34 26 C24 24 22 14 28 8 M66 26 C76 24 78 14 72 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="41" y="44" width="18" height="6" rx="2" fill="currentColor"/><rect x="41" y="60" width="18" height="6" rx="2" fill="currentColor"/><path d="M40 36 C26 46 36 56 24 66 M60 36 C74 46 64 56 76 66" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="42" y="88" width="16" height="7" rx="2" fill="currentColor"/></symbol>
+<!-- Relic (wild) -->
+<symbol id="g-relic" viewBox="0 0 100 100"><path d="M30 34 L42 22 L58 22 L70 34 L50 66 Z" fill="currentColor"/><path d="M30 34 L42 22 L46 34 Z M46 34 L50 66 L38 34 Z" fill="#fff" fill-opacity=".55"/><path d="M70 34 L58 22 L54 34 Z" fill="#000" fill-opacity=".3"/><path d="M24 36 L22 48 L50 82 L78 48 L76 36" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M26 30 L20 22 M74 30 L80 22 M50 66 L50 90" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M50 4 L53 12 L50 16 L47 12 Z M14 50 L22 53 L14 56 L6 53 Z M86 50 L94 53 L86 56 L78 53 Z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="brand">Uatrop</div>
+  <div id="series" title="Score tracker: open the match history"></div>
+  <div id="deckInfo"></div>
+  <div id="banner"></div>
+  <button class="switch" id="handsBtn" role="switch" aria-checked="true" title="On: both hands face up, no cover screen. Off: opponent's hand face down, pass-the-screen cover between turns.">
+    <span class="track"><span class="knob"></span></span><span class="t-long">Show both hands</span><span class="t-short">Both hands</span>
+  </button>
+  <button class="hbtn icon" id="soundBtn" aria-label="Sound" aria-pressed="true" title="Sound on/off">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><g class="on"><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/></g><g class="off"><path d="M16 9l5 6M21 9l-5 6"/></g></svg>
+  </button>
+  <button class="hbtn" id="namesBtn">Names</button>
+  <button class="hbtn" id="scoresBtn">Scores</button>
+  <button class="hbtn" id="logBtn">Log</button>
+  <button class="hbtn" id="rulesBtn">Rules</button>
+  <button class="hbtn ic" id="newBtn" aria-label="New game" title="New game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span class="t">New game</span></button>
+  <button class="hbtn ic" id="hostBtn" aria-label="Host online" title="Host an online match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><span class="t">Host</span></button>
+  <button class="hbtn ic" id="joinBtn" aria-label="Join online" title="Join an online match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span class="t">Join</span></button>
+  <span id="netChip" hidden><span id="netChipText"></span><button class="hbtn" id="leaveBtn" aria-label="Leave online" title="Leave online and go back to local play">Leave</button></span>
+</header>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="stage">
+  <div class="table" id="table">
+    <div class="seat top" id="seatTop">
+      <div></div>
+      <div class="hand"></div>
+      <div class="plate"><div class="who"></div><div class="score"></div><div class="trades"></div><div class="turnflag">THEIR TURN</div></div>
+    </div>
+    <div class="boardwrap" id="boardwrap"><div class="board" id="board"></div></div>
+    <div class="seat bottom" id="seatBottom">
+      <div class="plate"><div class="who"></div><div class="score"></div><div class="trades"></div><div class="turnflag">YOUR TURN</div></div>
+      <div class="hand"></div>
+      <div class="actions">
+        <button class="abtn" id="tradeBtn"></button>
+        <button class="abtn" id="discardBtn">Discard hand (only with no playable card)</button>
+        <div id="hint"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="log" class="hidden"><h4>MATCH LOG</h4><div id="logList"></div></div>
+
+<div class="overlay" id="coin"><div class="panel">
+  <div id="lobby">
+    <div class="lobbytitle">UATROP</div>
+    <div class="sub" id="lobbyNames">&nbsp;</div>
+    <button class="go" id="lobbyStart">Start game</button>
+    <div class="lobbyrow"><button class="hbtn" id="lobbyHost">Host online</button><button class="hbtn" id="lobbyJoin">Join online</button></div>
+    <div class="lobbyrow"><button class="hbtn" id="lobbyNamesBtn">Player names</button><button class="hbtn" id="lobbyRules">How to play</button></div>
+  </div>
+  <div id="coinPart" hidden>
+  <div class="sub" style="margin-bottom:4px">Coin flip for who goes first</div>
+  <div id="coinStage"><div class="coin" id="coinEl">
+    <div class="face f1">1<small>PLAYER</small></div>
+    <div class="face f2">2<small>PLAYER</small></div>
+  </div></div>
+  <div id="coinResult"></div>
+  <div class="sub" id="coinSub">&nbsp;</div>
+  <div style="display:flex;gap:10px;justify-content:center;align-items:center">
+    <button class="hbtn" id="coinNames">Change names</button>
+    <button class="go" id="coinGo" disabled>Start match</button>
+  </div>
+  </div>
+</div></div>
+
+<div class="overlay" id="names"><div class="panel">
+  <h2 style="margin-top:0">Player names</h2>
+  <div class="sub" style="margin-top:0">Saved in this browser for next time.</div>
+  <div class="namegrid">
+    <label class="p0" for="name0">Player 1 (blue)</label><input id="name0" maxlength="16" autocomplete="off">
+    <label class="p1" for="name1">Player 2 (orange)</label><input id="name1" maxlength="16" autocomplete="off">
+  </div>
+  <button class="go" id="namesSave">Save</button>
+</div></div>
+
+<div class="overlay" id="cover"><div class="panel">
+  <div class="big"></div>
+  <div class="sub"></div>
+  <button class="go" id="readyBtn">Ready</button>
+</div></div>
+
+<div class="overlay" id="over"><div class="panel">
+  <div class="sub">Board full. Final score</div>
+  <div id="final"></div>
+  <div class="sub" id="finalScores"></div>
+  <div class="sub" id="finalSeries" style="margin-top:-12px"></div>
+  <button class="go" id="againBtn">Play again</button>
+</div></div>
+
+<div class="overlay" id="scores"><div class="panel">
+  <h2>Score tracker</h2>
+  <div class="sumgrid" id="scoresSum"></div>
+  <div id="scoresPts" class="sub" style="margin:0 0 12px"></div>
+  <table class="tbl"><thead><tr><th>#</th><th>When</th><th id="th0">Player 1</th><th id="th1">Player 2</th><th>Result</th></tr></thead><tbody id="scoresBody"></tbody></table>
+  <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:18px">
+    <button class="hbtn" id="resetSeries">Reset tracker</button>
+    <button class="go" id="scoresClose">Close</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="rules"><div class="panel">
+  <h2>How to play</h2>
+  <ul>
+    <li>The board is one row of 13 slots, Ace to King. <span id="ruleStart">A random card starts on it.</span> Each player holds <span id="ruleHand">4</span> cards. A coin flip decides who goes first.</li>
+    <li>On your turn, play one card into the empty slot of its rank. Jokers go into any empty slot.</li>
+    <li>Scoring looks at the nearest filled slot on each side: <b>2</b> if either side has none, <b>4</b> if both sides are filled at different distances, <b>7</b> if both are the same distance away. Jokers score the same way.</li>
+    <li><b>Steal:</b> play the matching card onto a slot holding a Joker. Your card takes the slot and the Joker goes to your hand. Scores 0.</li>
+    <li><b>Trade:</b> pay <span id="ruleTrade">1 point</span> to swap a card for a new draw. <span id="ruleTrades">4 trades per player per match, several allowed in one turn.</span> A card drawn this turn (marked NEW) can't be traded until next turn, but it can be played straight away.</li>
+    <li><b>Discard hand:</b> only when no card in your hand can be played. You get 4 new cards and your turn ends.</li>
+    <li>After you play, you draw back up to 4. The match ends when all 13 slots are full. Highest score wins.</li>
+  </ul>
+  <h3>Suits</h3>
+  <p style="font-size:13px;color:var(--muted);margin:0">Suits are cosmetic: they never change scoring. Jokers are Relics and are wild.</p>
+  <div class="legend" id="legend"></div>
+  <h3>House rules in effect</h3>
+  <p style="font-size:13px;color:var(--muted)">The official rules leave these open. Change them in the <code>RULES</code> block near the top of the script in this file.</p>
+  <ul id="houseRules"></ul>
+  <div style="text-align:center;margin-top:16px"><button class="go" id="rulesClose">Close</button></div>
+</div></div>
+
+<div class="overlay" id="online"><div class="panel">
+  <h2 style="margin-top:0" id="onlineTitle">Play online</h2>
+  <div id="hostBox">
+    <div class="sub" style="margin:0">Share this room code with your opponent</div>
+    <div class="roomcode" id="roomCode"></div>
+    <button class="hbtn" id="copyCode">Copy code</button>
+  </div>
+  <div id="joinBox">
+    <div class="sub" style="margin-top:0">Enter the room code from the host</div>
+    <div class="row"><input id="joinCode" maxlength="24" autocomplete="off" spellcheck="false" placeholder="uatrop-xxxxx" aria-label="Room code"><button class="go" id="joinGo">Join</button></div>
+  </div>
+  <div class="sub" id="netStatus" aria-live="polite">&nbsp;</div>
+  <div class="row"><button class="hbtn" id="onlineCancel">Cancel</button></div>
+</div></div>
+
+<div class="overlay" id="netlost"><div class="panel">
+  <div class="big" id="lostTitle" style="font-size:30px"></div>
+  <div class="sub" id="lostSub"></div>
+  <div class="sub" id="lostStatus" aria-live="polite"></div>
+  <div class="row"><button class="hbtn" id="lostBack">Back to local play</button><button class="go" id="lostRetry">Reconnect</button></div>
+</div></div>
+
+<script id="engine">
+/* ===== Rules engine: no DOM, testable in Node ===== */
+(function(root){
+  const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const SUITS=['blade','bow','armor','staff'];
+  const JOKER_SUIT='relic';
+  const DEFAULTS={
+    HAND_SIZE:4,
+    JOKERS:4,                 // 52 + 4 = 56-card deck
+    TRADES_PER_PLAYER:4,      // per match; null = no limit
+    TRADE_COST:1,
+    TRADE_NEEDS_POINT:false,  // true = can't trade below 1 point; false = score may go negative
+    STEAL_ENDS_TURN:true,
+    START_CARD_CAN_BE_JOKER:false,
+    FIRST_PLAYER:'random',    // 'random', 0 or 1
+    DISCARD_IF_ONLY_STEAL:false // true = a steal doesn't count as a playable card for Discard hand
+  };
+  function makeDeck(cfg){
+    const d=[];let id=0;
+    for(const s of SUITS)for(let r=0;r<13;r++)d.push({id:id++,suit:s,rank:r,joker:false});
+    for(let j=0;j<cfg.JOKERS;j++)d.push({id:id++,suit:JOKER_SUIT,rank:-1,joker:true});
+    return d;
+  }
+  function shuffle(a,rng){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function scoreAt(board,i){
+    let l=-1,r=-1;
+    for(let j=i-1;j>=0;j--)if(board[j]){l=j;break;}
+    for(let k=i+1;k<board.length;k++)if(board[k]){r=k;break;}
+    if(l<0||r<0)return{points:2,left:l,right:r,kind:'open'};
+    const d1=i-l,d2=r-i;
+    return d1===d2?{points:7,left:l,right:r,kind:'equal',d1,d2}:{points:4,left:l,right:r,kind:'unequal',d1,d2};
+  }
+  function drawOne(s,p){
+    if(!s.deck.length){
+      if(!s.discard.length)return null;
+      s.deck=shuffle(s.discard,s.rng);s.discard=[];s.log.push({type:'reshuffle'});
+    }
+    const c=s.deck.pop();s.hands[p].push(c);return c;
+  }
+  function refill(s,p){while(s.hands[p].length<s.cfg.HAND_SIZE){if(!drawOne(s,p))break;}}
+  function newGame(opts){
+    opts=opts||{};
+    const cfg=Object.assign({},DEFAULTS,opts.cfg||{});
+    const rng=opts.rng||Math.random;
+    const deck=shuffle(makeDeck(cfg),rng);
+    const board=Array(13).fill(null);
+    const si=deck.findIndex(c=>cfg.START_CARD_CAN_BE_JOKER||!c.joker);
+    const start=deck.splice(si,1)[0];
+    const startSlot=start.joker?Math.floor(rng()*13):start.rank;
+    board[startSlot]={card:start,owner:null,points:0};
+    const s={cfg,rng,deck,discard:[],board,hands:[[],[]],scores:[0,0],tradesUsed:[0,0],
+      fresh:new Set(),current:0,over:false,winner:null,turn:1,log:[]};
+    for(let n=0;n<cfg.HAND_SIZE;n++)for(const p of [0,1])drawOne(s,p);
+    s.current=cfg.FIRST_PLAYER==='random'?(rng()<0.5?0:1):cfg.FIRST_PLAYER;
+    s.log.push({type:'start',card:start,slot:startSlot,first:s.current});
+    return s;
+  }
+  function targets(s,card){
+    const out=[];if(s.over)return out;
+    if(card.joker){for(let i=0;i<13;i++)if(!s.board[i])out.push({slot:i,action:'place',points:scoreAt(s.board,i).points});}
+    else{
+      const b=s.board[card.rank];
+      if(!b)out.push({slot:card.rank,action:'place',points:scoreAt(s.board,card.rank).points});
+      else if(b.card.joker)out.push({slot:card.rank,action:'steal',points:0});
+    }
+    return out;
+  }
+  function hasPlay(s,p){
+    return s.hands[p].some(c=>targets(s,c).some(t=>t.action==='place'||!s.cfg.DISCARD_IF_ONLY_STEAL));
+  }
+  function canTrade(s,cardId){
+    const p=s.current;
+    if(s.over)return{ok:false,why:'Game over'};
+    if(!s.hands[p].some(c=>c.id===cardId))return{ok:false,why:'Card not in hand'};
+    if(s.cfg.TRADES_PER_PLAYER!=null&&s.tradesUsed[p]>=s.cfg.TRADES_PER_PLAYER)return{ok:false,why:'No trades left'};
+    if(s.fresh.has(cardId))return{ok:false,why:'Drawn this turn: trade it next turn'};
+    if(s.cfg.TRADE_NEEDS_POINT&&s.scores[p]<s.cfg.TRADE_COST)return{ok:false,why:'Not enough points'};
+    if(!s.deck.length&&!s.discard.length)return{ok:false,why:'Deck is empty'};
+    return{ok:true};
+  }
+  function trade(s,cardId){
+    const ok=canTrade(s,cardId);if(!ok.ok)throw new Error(ok.why);
+    const p=s.current,h=s.hands[p];
+    const [old]=h.splice(h.findIndex(c=>c.id===cardId),1);
+    const got=drawOne(s,p);          // draw before discarding so you can't redraw the same card
+    s.discard.push(old);
+    if(got)s.fresh.add(got.id);
+    s.scores[p]-=s.cfg.TRADE_COST;s.tradesUsed[p]++;
+    s.log.push({type:'trade',p,old,got});
+    return got;
+  }
+  function endTurn(s){
+    const p=s.current;
+    refill(s,p);
+    s.fresh.clear();
+    if(s.board.every(Boolean)){
+      s.over=true;
+      s.winner=s.scores[0]===s.scores[1]?'draw':(s.scores[0]>s.scores[1]?0:1);
+      s.log.push({type:'end',scores:s.scores.slice(),winner:s.winner});
+      return;
+    }
+    s.current=1-p;s.turn++;
+  }
+  function play(s,cardId,slot){
+    if(s.over)throw new Error('Game over');
+    const p=s.current,h=s.hands[p];
+    const i=h.findIndex(c=>c.id===cardId);if(i<0)throw new Error('Card not in hand');
+    const card=h[i];
+    const t=targets(s,card).find(t=>t.slot===slot);if(!t)throw new Error('Illegal move');
+    h.splice(i,1);
+    let res;
+    if(t.action==='place'){
+      const sc=scoreAt(s.board,slot);
+      s.board[slot]={card,owner:p,points:sc.points};
+      s.scores[p]+=sc.points;
+      res=Object.assign({action:'place',p,card,slot},sc);
+    }else{
+      const jk=s.board[slot].card;
+      s.board[slot]={card,owner:p,points:0};
+      h.push(jk);
+      res={action:'steal',p,card,slot,joker:jk,points:0};
+    }
+    s.log.push(Object.assign({type:res.action},res));
+    if(res.action==='steal'&&!s.cfg.STEAL_ENDS_TURN){res.endsTurn=false;return res;}
+    endTurn(s);res.endsTurn=true;return res;
+  }
+  function canDiscardHand(s){return !s.over&&!hasPlay(s,s.current);}
+  function discardHand(s){
+    if(!canDiscardHand(s))throw new Error('You have a playable card');
+    const p=s.current,old=s.hands[p];s.hands[p]=[];
+    for(let n=0;n<s.cfg.HAND_SIZE;n++)if(!drawOne(s,p))break;
+    s.discard.push(...old);
+    refill(s,p);
+    s.log.push({type:'discard',p,count:old.length});
+    endTurn(s);
+  }
+  root.UatropEngine={RANKS,SUITS,JOKER_SUIT,DEFAULTS,makeDeck,shuffle,scoreAt,newGame,targets,hasPlay,canTrade,trade,play,canDiscardHand,discardHand};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+
+<script id="net">
+/* ===== Online protocol helpers: pure, no DOM, testable in Node =====
+   Every peer message is untrusted. Validators return clean copies built from
+   whitelisted fields, or null. */
+(function(root){
+  const E=root.UatropEngine;
+  const MAX_MSG=65536, LOG_MAX=200, MAX_HAND=20;
+  const CODE_ALPHA='abcdefghjkmnpqrstuvwxyz23456789';   // no 0/o, 1/l/i
+  const CODE_RE=new RegExp('^['+CODE_ALPHA+']{5}$');
+  const TOKEN_RE=/^[0-9a-f]{32}$/;
+  const GUEST_TYPES=['hello','play','trade','discard','rematch','ping'];
+  const HOST_TYPES=['welcome','state','reject','full','ping'];
+  const isObj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+  const isInt=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+  const isP=v=>v===0||v===1;
+
+  function makeCode(rand){rand=rand||Math.random;let s='uatrop-';for(let i=0;i<5;i++)s+=CODE_ALPHA[Math.floor(rand()*CODE_ALPHA.length)%CODE_ALPHA.length];return s;}
+  function normCode(input){
+    if(typeof input!=='string'||input.length>40)return null;
+    let s=input.trim().toLowerCase();
+    if(s.startsWith('uatrop-'))s=s.slice(7);
+    return CODE_RE.test(s)?'uatrop-'+s:null;
+  }
+  function cleanText(n,max,dflt){
+    if(typeof n!=='string')return dflt;
+    const s=n.slice(0,200).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,max).trim();
+    return s||dflt;
+  }
+  const sanitizeName=n=>cleanText(n,16,'Opponent');
+  function sizeOk(msg){try{const j=JSON.stringify(msg);return typeof j==='string'&&j.length<=MAX_MSG;}catch(e){return false;}}
+  /* gate for every incoming message: object, known type, size limit */
+  function checkMsg(msg,allowed){
+    if(!isObj(msg)||typeof msg.t!=='string'||!allowed.includes(msg.t)||!sizeOk(msg))return null;
+    return msg;
+  }
+  function cleanCard(c){
+    if(!isObj(c)||!isInt(c.id,0,999)||typeof c.joker!=='boolean')return null;
+    if(c.joker){if(c.suit!==E.JOKER_SUIT||c.rank!==-1)return null;}
+    else if(typeof c.suit!=='string'||!E.SUITS.includes(c.suit)||!isInt(c.rank,0,12))return null;
+    return{id:c.id,suit:c.suit,rank:c.rank,joker:c.joker};
+  }
+  const pubCard=c=>({id:c.id,suit:c.suit,rank:c.rank,joker:!!c.joker});
+  const nint=v=>v==null?null:v;
+
+  /* ---- host side: build what the guest may see ---- */
+  function logOut(e){
+    switch(e.type){
+      case'start':return{type:'start',card:pubCard(e.card),slot:e.slot,first:e.first};
+      case'place':return{type:'place',p:e.p,card:pubCard(e.card),slot:e.slot,points:e.points,kind:e.kind,d1:nint(e.d1),d2:nint(e.d2)};
+      case'steal':return{type:'steal',p:e.p,card:pubCard(e.card),slot:e.slot};
+      case'trade':return{type:'trade',p:e.p,old:pubCard(e.old)};   // the drawn card is never sent
+      case'discard':return{type:'discard',p:e.p,count:e.count};
+      case'reshuffle':return{type:'reshuffle'};
+      case'end':return{type:'end',scores:e.scores.slice(),winner:e.winner};
+    }
+    return null;
+  }
+  /* o = {gid, names:[host,guest], open:boolean (host shows both hands), forSeat:guest seat} */
+  function buildSnap(s,o){
+    const hide=!o.open&&!s.over;
+    const hands=s.hands.map((h,p)=>(hide&&p!==o.forSeat)?h.length:h.map(pubCard));
+    const seen=new Set();hands.forEach(h=>{if(Array.isArray(h))h.forEach(c=>seen.add(c.id));});
+    const c=s.cfg;
+    return{
+      gid:o.gid,
+      cfg:{HAND_SIZE:c.HAND_SIZE,TRADES_PER_PLAYER:c.TRADES_PER_PLAYER,TRADE_COST:c.TRADE_COST,
+        TRADE_NEEDS_POINT:!!c.TRADE_NEEDS_POINT,STEAL_ENDS_TURN:!!c.STEAL_ENDS_TURN,DISCARD_IF_ONLY_STEAL:!!c.DISCARD_IF_ONLY_STEAL},
+      board:s.board.map(b=>b?{card:pubCard(b.card),owner:b.owner==null?null:b.owner,points:b.points}:null),
+      hands,
+      scores:s.scores.slice(),tradesUsed:s.tradesUsed.slice(),
+      fresh:[...s.fresh].filter(id=>seen.has(id)),
+      current:s.current,over:!!s.over,winner:s.winner==null?null:s.winner,turn:s.turn,
+      deckCount:s.deck.length,discardCount:s.discard.length,
+      log:s.log.slice(-LOG_MAX).map(logOut).filter(Boolean),
+      names:[String(o.names[0]),String(o.names[1])],
+      first:(s.log[0]&&s.log[0].type==='start')?s.log[0].first:s.current,
+      open:!hide
+    };
+  }
+  function buildEv(kind,p,slot,points,card){
+    return{kind,p,slot:slot==null?null:slot,points:points==null?null:points,card:card?pubCard(card):null};
+  }
+
+  /* ---- guest side: strict validation of what the host sends ---- */
+  function logIn(e){
+    if(!isObj(e))return null;
+    const card=k=>cleanCard(e[k]);
+    switch(e.type){
+      case'start':{const c=card('card');return c&&isInt(e.slot,0,12)&&isP(e.first)?{type:'start',card:c,slot:e.slot,first:e.first}:null;}
+      case'place':{const c=card('card');
+        if(!c||!isP(e.p)||!isInt(e.slot,0,12)||!isInt(e.points,0,7)||!['open','equal','unequal'].includes(e.kind))return null;
+        const d=v=>v===null||isInt(v,1,12);if(!d(e.d1)||!d(e.d2))return null;
+        return{type:'place',p:e.p,card:c,slot:e.slot,points:e.points,kind:e.kind,d1:e.d1,d2:e.d2};}
+      case'steal':{const c=card('card');return c&&isP(e.p)&&isInt(e.slot,0,12)?{type:'steal',p:e.p,card:c,slot:e.slot}:null;}
+      case'trade':{const c=card('old');return c&&isP(e.p)?{type:'trade',p:e.p,old:c}:null;}
+      case'discard':return isP(e.p)&&isInt(e.count,0,MAX_HAND)?{type:'discard',p:e.p,count:e.count}:null;
+      case'reshuffle':return{type:'reshuffle'};
+      case'end':return Array.isArray(e.scores)&&e.scores.length===2&&e.scores.every(v=>isInt(v,-1000,1000))&&(isP(e.winner)||e.winner==='draw')
+        ?{type:'end',scores:e.scores.slice(),winner:e.winner}:null;
+    }
+    return null;
+  }
+  function validateSnap(x){
+    try{
+      if(!isObj(x)||!sizeOk(x))return null;
+      if(!isInt(x.gid,0,2147483647))return null;
+      const c=x.cfg;if(!isObj(c))return null;
+      if(!isInt(c.HAND_SIZE,1,8)||!(c.TRADES_PER_PLAYER===null||isInt(c.TRADES_PER_PLAYER,0,20))||!isInt(c.TRADE_COST,0,10))return null;
+      for(const k of ['TRADE_NEEDS_POINT','STEAL_ENDS_TURN','DISCARD_IF_ONLY_STEAL'])if(typeof c[k]!=='boolean')return null;
+      const cfg={HAND_SIZE:c.HAND_SIZE,TRADES_PER_PLAYER:c.TRADES_PER_PLAYER,TRADE_COST:c.TRADE_COST,
+        TRADE_NEEDS_POINT:c.TRADE_NEEDS_POINT,STEAL_ENDS_TURN:c.STEAL_ENDS_TURN,DISCARD_IF_ONLY_STEAL:c.DISCARD_IF_ONLY_STEAL};
+      if(!Array.isArray(x.board)||x.board.length!==13)return null;
+      const board=[];
+      for(const b of x.board){
+        if(b===null){board.push(null);continue;}
+        if(!isObj(b))return null;
+        const card=cleanCard(b.card);
+        if(!card||!(b.owner===null||isP(b.owner))||!isInt(b.points,0,7))return null;
+        board.push({card,owner:b.owner,points:b.points});
+      }
+      if(!Array.isArray(x.hands)||x.hands.length!==2)return null;
+      const hands=[];
+      for(const h of x.hands){
+        if(isInt(h,0,MAX_HAND)){hands.push(Array.from({length:h},()=>({hidden:true})));continue;}
+        if(!Array.isArray(h)||h.length>MAX_HAND)return null;
+        const hc=h.map(cleanCard);if(hc.some(v=>!v))return null;
+        hands.push(hc);
+      }
+      const pair=(a,lo,hi)=>Array.isArray(a)&&a.length===2&&a.every(v=>isInt(v,lo,hi));
+      if(!pair(x.scores,-1000,1000)||!pair(x.tradesUsed,0,cfg.TRADES_PER_PLAYER==null?1000:cfg.TRADES_PER_PLAYER))return null;
+      if(!Array.isArray(x.fresh)||x.fresh.length>MAX_HAND||!x.fresh.every(v=>isInt(v,0,999)))return null;
+      if(!isP(x.current)||typeof x.over!=='boolean'||typeof x.open!=='boolean'||!isP(x.first))return null;
+      if(!(x.winner===null||isP(x.winner)||x.winner==='draw'))return null;
+      if(x.over!==(x.winner!==null))return null;
+      if(!isInt(x.turn,1,10000)||!isInt(x.deckCount,0,999)||!isInt(x.discardCount,0,999))return null;
+      if(!Array.isArray(x.log)||x.log.length>LOG_MAX)return null;
+      const log=x.log.map(logIn);if(log.some(v=>!v))return null;
+      if(!Array.isArray(x.names)||x.names.length!==2)return null;
+      return{gid:x.gid,cfg,board,hands,scores:x.scores.slice(),tradesUsed:x.tradesUsed.slice(),fresh:x.fresh.slice(),
+        current:x.current,over:x.over,winner:x.winner,turn:x.turn,deckCount:x.deckCount,discardCount:x.discardCount,
+        log,names:x.names.map(sanitizeName),first:x.first,open:x.open};
+    }catch(e){return null;}
+  }
+  /* a validated snap -> a read-only state object the UI (and E.targets/hasPlay/canTrade) can use; no deck order, no rng */
+  function snapToState(v,baseCfg){
+    return{gid:v.gid,cfg:Object.assign({},baseCfg,v.cfg),deck:new Array(v.deckCount).fill(null),discard:new Array(v.discardCount).fill(null),
+      board:v.board,hands:v.hands,scores:v.scores,tradesUsed:v.tradesUsed,fresh:new Set(v.fresh),current:v.current,
+      over:v.over,winner:v.winner,turn:v.turn,log:v.log,first:v.first};
+  }
+  function validateEv(ev){
+    if(!isObj(ev)||!['place','steal','trade','discard','start'].includes(ev.kind)||!isP(ev.p))return null;
+    if(!(ev.slot===null||isInt(ev.slot,0,12))||!(ev.points===null||isInt(ev.points,0,7)))return null;
+    return{kind:ev.kind,p:ev.p,slot:ev.slot,points:ev.points,card:ev.card==null?null:cleanCard(ev.card)};
+  }
+  function validateWelcome(m){
+    if(!isObj(m)||m.v!==1||m.seat!==1||typeof m.token!=='string'||!TOKEN_RE.test(m.token))return null;
+    return{hostName:sanitizeName(m.hostName),token:m.token};
+  }
+  /* ---- host side: guest messages ---- */
+  function validateHello(m){
+    if(!isObj(m)||m.v!==1)return null;
+    return{name:sanitizeName(m.name),token:(typeof m.token==='string'&&TOKEN_RE.test(m.token))?m.token:null};
+  }
+  /* ctx = {seat: the guest's seat, busy: host is animating / not accepting moves} */
+  function validateIntent(s,msg,ctx){
+    if(!isObj(msg)||!sizeOk(msg))return{ok:false,why:'Bad message'};
+    if(!['play','trade','discard'].includes(msg.t))return{ok:false,why:'Unknown action'};
+    if(!s||s.over)return{ok:false,why:'The match is over'};
+    if(ctx.busy)return{ok:false,why:'Wait a moment'};
+    if(!isP(ctx.seat)||s.current!==ctx.seat)return{ok:false,why:'Not your turn'};
+    if(msg.t==='discard')return{ok:true,intent:{t:'discard'}};
+    if(!isInt(msg.cardId,0,999))return{ok:false,why:'Bad card'};
+    if(!s.hands[ctx.seat].some(c=>c.id===msg.cardId))return{ok:false,why:'Card not in hand'};
+    if(msg.t==='trade')return{ok:true,intent:{t:'trade',cardId:msg.cardId}};
+    if(!isInt(msg.slot,0,12))return{ok:false,why:'Bad slot'};
+    return{ok:true,intent:{t:'play',cardId:msg.cardId,slot:msg.slot}};
+  }
+  root.UatropNet=Object.freeze({MAX_MSG,LOG_MAX,GUEST_TYPES,HOST_TYPES,makeCode,normCode,cleanText,sanitizeName,sizeOk,checkMsg,cleanCard,
+    buildSnap,buildEv,validateSnap,snapToState,validateEv,validateWelcome,validateHello,validateIntent});
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+
+<script>
+/* ===== One-time storage migration from the earlier "thirteen.*" keys (old keys are kept) ===== */
+(function migrateStorage(){
+  for(const k of ['names','series','hiddenHands']){
+    try{
+      const nk='uatrop.'+k,ok='thirteen.'+k;
+      if(localStorage.getItem(nk)==null){const v=localStorage.getItem(ok);if(v!=null)localStorage.setItem(nk,v);}
+    }catch(e){}
+  }
+})();
+
+/* ===== Settings you can change ===== */
+const RULES={            // passed to the engine; see DEFAULTS there for what each does
+  STEAL_ENDS_TURN:true,
+  TRADE_NEEDS_POINT:false,
+  TRADES_PER_PLAYER:null, // null = no limit: any card in hand can be traded, once per turn (a NEW card waits a turn);
+                          // 4 = the official site's rule ("up to 4 times for the duration of the match")
+  JOKERS:4,
+  FIRST_PLAYER:'random'  // decided by the coin flip
+};
+const UI={
+  HIDDEN_HANDS:loadPref('uatrop.hiddenHands',false), // default open (a hands-up game); header switch changes it
+  FLIP_MS:2600,          // table turn duration in ms (bigger = slower)
+  FLIP_ZOOM:0.5,         // how far it zooms out at the half-way point (1 = no zoom)
+  FLIP_TILT:10,          // slight tip back mid-turn, in degrees (0 = flat)
+  COIN_MS:2600           // coin flip duration in ms
+};
+/* Suit names: rename freely. Keys must stay the same. */
+const FACTIONS={
+  blade:{name:'Blades', blurb:'From pocket knife to greatsword'},
+  bow:  {name:'Bows',   blurb:'Reach that grows with the draw'},
+  armor:{name:'Armor',  blurb:'Piece by piece to a full set'},
+  staff:{name:'Staves', blurb:'Twig wand up to grand staff'},
+  relic:{name:'Relic',  blurb:'Wild: fits any empty slot (Jokers)'}
+};
+const SUIT_ORDER=['blade','bow','armor','staff','relic'];
+/* Item drawn on each card, by suit and rank (Ace..King). */
+const ITEMS={
+  blade:['Pocket knife','Throwing knife','Dagger','Dirk','Short sword','Gladius','Cutlass','Sabre','Rapier','Longsword','Broadsword','Bastard sword','Greatsword'],
+  bow:['Slingshot','Toy bow','Hand crossbow','Shortbow','Hunting bow','Recurve bow','Horse bow','Composite bow','Flatbow','Crossbow','Heavy crossbow','War bow','Longbow'],
+  armor:['Gloves','Boots','Bracers','Leather cap','Leather vest','Gambeson','Iron helm','Chainmail shirt','Pauldrons','Breastplate','Half plate','Full plate',"Knight's full set"],
+  staff:['Twig wand','Carved wand','Rod','Sceptre','Crystal rod','Short staff','Quarterstaff','Crooked staff','Orb staff','Runed staff','Winged staff','Crescent staff','Grand staff']
+};
+function loadPref(k,d){try{const v=localStorage.getItem(k);return v==null?d:v==='1';}catch(e){return d;}}
+function savePref(k,v){try{localStorage.setItem(k,v?'1':'0');}catch(e){}}
+
+/* ===== UI ===== */
+const E=window.UatropEngine, RL=E.RANKS;
+const $=q=>document.querySelector(q);
+/* player names, saved in this browser */
+const DEFAULT_NAMES=['Player 1','Player 2'];
+function loadNames(){try{const v=JSON.parse(localStorage.getItem('uatrop.names'));if(Array.isArray(v)&&v.length===2)return v.map((n,i)=>(typeof n==='string'&&n.trim())?n.trim().slice(0,16):DEFAULT_NAMES[i]);}catch(e){}return DEFAULT_NAMES.slice();}
+function saveNames(){try{localStorage.setItem('uatrop.names',JSON.stringify(NAMES));}catch(e){}}
+let NAMES=loadNames();
+/* online session (see "Online play" below); mode 'local' = same-screen */
+function netDefaults(){return{mode:'local',peer:null,conn:null,mySeat:0,roomCode:null,token:null,oppName:'Opponent',connected:false,
+  everConnected:false,hadGuest:false,lost:false,open:true,pending:false,lastRx:0,hb:null,hbTick:0,gid:0,seq:0,lastSeq:-1,
+  recordedGid:null,overGid:null,coinUntil:0,lastCurrent:null,codeTries:0,afterNames:null};}
+const NET=netDefaults();
+/* in-game names: online, I am NAMES[0] (my own saved name) and the opponent is the name they sent */
+const PN=p=>NET.mode==='local'?NAMES[p]:(p===NET.mySeat?NAMES[0]:NET.oppName);
+/* score tracker column names: always the local saved names (online records are stored as me = column 0) */
+const TN=p=>NAMES[p];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S,viewer=0,selected=null,busy=false,preMatch=true;   // preMatch: lobby or coin flip is up, hands face down
+
+/* symbol id for a suit at a rank; the legend (no rank) uses the King. Jokers use g-relic. */
+const embId=(s,r)=>s===E.JOKER_SUIT?'g-relic':`g-${s}-${r==null?12:r}`;
+const emb=(s,cls,r,k)=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"${k!=null?` style="--k:${k}"`:''}><use href="#${embId(s,r)}"/></svg>`;
+const rankScale=r=>(0.7+0.3*r/12).toFixed(3);
+function label(c){
+  if(c.joker)return `<span style="color:var(--relic)">Relic${emb(E.JOKER_SUIT,'lg')}</span>`;
+  return `${RL[c.rank]}<span style="color:var(--${c.suit})">${emb(c.suit,'lg',c.rank)}</span> ${esc(ITEMS[c.suit][c.rank])}`;
+}
+function pTag(p){return `<span class="p${p}">${esc(PN(p))}</span>`;}
+
+function cardEl(c,facedown){
+  const d=document.createElement('div');
+  d.className='card'+(facedown?' back':'');
+  if(facedown)return d;
+  d.dataset.suit=c.suit;
+  d.title=c.joker?'Relic (wild)':`${RL[c.rank]} of ${FACTIONS[c.suit].name} \u2014 ${ITEMS[c.suit][c.rank]}`;
+  if(c.joker){
+    d.innerHTML=`<span class="corner tl">★</span>${emb(E.JOKER_SUIT,'emb',null,1)}<span class="name">RELIC</span><span class="fname">Wild</span><span class="corner br">★</span>`;
+  }else{
+    const r=RL[c.rank];
+    d.innerHTML=`<span class="corner tl">${r}</span>${emb(c.suit,'emb',c.rank,rankScale(c.rank))}<span class="rank">${r}</span><span class="fname">${FACTIONS[c.suit].name}</span><span class="corner br">${r}</span>`;
+  }
+  return d;
+}
+
+function render(){
+  document.documentElement.style.setProperty('--pc',S.current===0?'var(--p1)':'var(--p2)');
+  const b=$('#banner');
+  b.dataset.p=S.over||preMatch?'':S.current;
+  b.textContent=preMatch?'New match':S.over?'Match over':PN(S.current)+"'s turn";
+  $('#lobbyNames').textContent=`${PN(0)} vs ${PN(1)}`;
+  $('#deckInfo').textContent=`Deck ${S.deck.length} · Discards ${S.discard.length}`;
+  renderSeat($('#seatTop'),1-viewer,false);
+  renderSeat($('#seatBottom'),viewer,true);
+  renderBoard();
+  renderActions();
+  renderLog();
+}
+
+function renderSeat(el,p,mine){
+  el.dataset.p=p;
+  el.classList.toggle('active',!S.over&&S.current===p);
+  el.querySelector('.who').textContent=PN(p);
+  el.querySelector('.score').innerHTML=`${S.scores[p]}<small>pts</small>`;
+  const lim=S.cfg.TRADES_PER_PLAYER;
+  el.querySelector('.trades').textContent=lim==null?`Trades used: ${S.tradesUsed[p]}`:`Trades left: ${lim-S.tradesUsed[p]} of ${lim}`;
+  const hand=el.querySelector('.hand');hand.innerHTML='';
+  const myTurn=mine&&S.current===p&&!S.over&&!busy;
+  const oppOpen=NET.mode==='guest'?NET.open:!UI.HIDDEN_HANDS;   // online: the host's switch decides for both
+  for(const c of S.hands[p]){
+    const show=!preMatch&&!c.hidden&&(mine||oppOpen||S.over);   // face down until Start match
+    const ce=cardEl(c,!show);
+    if(mine){
+      if(selected===c.id)ce.classList.add('selected');
+      if(S.fresh.has(c.id))ce.classList.add('fresh');
+      if(myTurn&&!E.targets(S,c).length)ce.classList.add('dead');
+      ce.onclick=()=>select(c.id);
+    }
+    hand.appendChild(ce);
+  }
+}
+
+function renderBoard(){
+  const b=$('#board');b.innerHTML='';
+  const sel=(!busy&&selected!=null)?S.hands[S.current].find(c=>c.id===selected):null;
+  const tg=sel?E.targets(S,sel):[];
+  for(let i=0;i<13;i++){            // always Ace on the left, King on the right
+    const slot=document.createElement('div');
+    slot.className='slot';slot.dataset.i=i;
+    slot.innerHTML=`<span class="slot-rank">${RL[i]}</span>`;
+    const cell=S.board[i];
+    if(cell){
+      const ce=cardEl(cell.card,false);
+      ce.classList.add('placed');ce.dataset.owner=cell.owner==null?'start':cell.owner;
+      ce.title+=cell.owner==null?' · starting card':` · ${PN(cell.owner)} · +${cell.points}`;
+      slot.appendChild(ce);slot.classList.add('filled');
+    }
+    const t=tg.find(t=>t.slot===i);
+    if(t){
+      slot.classList.add(t.action==='steal'?'steal':'target');
+      const badge=document.createElement('span');badge.className='badge';
+      badge.textContent=t.action==='steal'?'STEAL':'+'+t.points;slot.appendChild(badge);
+      slot.onclick=()=>doPlay(sel.id,i);
+      if(t.action==='place'){
+        slot.onmouseenter=()=>{const sc=E.scoreAt(S.board,i);
+          for(const j of [sc.left,sc.right])if(j>=0)b.querySelector(`.slot[data-i="${j}"]`).classList.add('neighbor');};
+        slot.onmouseleave=()=>b.querySelectorAll('.neighbor').forEach(x=>x.classList.remove('neighbor'));
+      }
+    }
+    b.appendChild(slot);
+  }
+}
+
+function renderActions(){
+  const p=S.current,lim=S.cfg.TRADES_PER_PLAYER;
+  const tb=$('#tradeBtn'),db=$('#discardBtn'),hint=$('#hint');
+  const live=!busy&&!S.over&&viewer===p&&!NET.pending;
+  tb.textContent=`Trade selected card (−${S.cfg.TRADE_COST} pt)`+(lim==null?'':` · ${lim-S.tradesUsed[p]} left`);
+  let why='Select a card first',ok=false;
+  if(selected!=null){const r=E.canTrade(S,selected);ok=r.ok;why=r.ok?'':r.why;}
+  tb.disabled=!live||!ok;tb.title=why;
+  db.disabled=!live||!E.canDiscardHand(S);
+  if(!live)hint.textContent='';
+  else if(!E.hasPlay(S,p))hint.textContent='No playable card. Trade one, or discard your hand (ends your turn).';
+  else if(selected==null)hint.textContent='Pick a card from your hand. Greyed cards have no open slot.';
+  else if(!E.targets(S,S.hands[p].find(c=>c.id===selected)).length)hint.textContent=why?`No open slot for that card. (${why})`:'No open slot for that card. Trade it, or pick another.';
+  else hint.textContent='Click a glowing slot. The badge shows the points. Hover to see the two neighbours it counts.';
+}
+
+function logLine(e){
+  switch(e.type){
+    case'start':return `Start card ${label(e.card)} on ${RL[e.slot]}. Coin flip: ${pTag(e.first)} goes first.`;
+    case'place':{const why=e.kind==='open'?'open side':`gap ${e.d1} / ${e.d2}`;
+      return `${pTag(e.p)} played ${label(e.card)} on ${RL[e.slot]}: +${e.points} (${why})`;}
+    case'steal':return `${pTag(e.p)} stole the Relic on ${RL[e.slot]} with ${label(e.card)} (0 pts)`;
+    case'trade':return `${pTag(e.p)} traded away ${label(e.old)} (−${S.cfg.TRADE_COST})`;
+    case'discard':return `${pTag(e.p)} had no play and discarded their hand`;
+    case'reshuffle':return 'Discards shuffled back into the deck';
+    case'end':return e.winner==='draw'?`Draw, ${e.scores[0]}–${e.scores[1]}`:`${pTag(e.winner)} wins ${e.scores[0]}–${e.scores[1]}`;
+  }
+  return '';
+}
+function renderLog(){$('#logList').innerHTML=S.log.slice().reverse().map(e=>`<div class="e">${logLine(e)}</div>`).join('');}
+
+/* actions */
+function select(id){if(busy||NET.pending||S.over||viewer!==S.current)return;selected=selected===id?null:id;render();}
+/* online: the guest only sends intents; the host only moves on its own turn */
+const myMoveBlocked=()=>NET.mode==='host'&&S.current!==NET.mySeat;
+function doPlay(id,slot){
+  if(busy||NET.pending)return;
+  if(NET.mode==='guest'){guestIntent({t:'play',cardId:id,slot});return;}
+  if(myMoveBlocked())return;
+  playMove(id,slot);
+}
+function playMove(id,slot){       // throws on an illegal move, before changing anything
+  const res=E.play(S,id,slot);
+  selected=null;
+  if(res.endsTurn)busy=true;
+  render();
+  const ev={kind:res.action,p:res.p,slot,points:res.points};
+  showFx(ev);
+  hostSync(window.UatropNet.buildEv(res.action,res.p,slot,res.points,res.card));
+  if(res.endsTurn)afterTurn();
+}
+function showFx(ev){
+  if(ev.kind==='place'||ev.kind==='steal'){
+    const se=$(`#board .slot[data-i="${ev.slot}"]`);
+    if(se){const c=se.querySelector('.card');if(c)c.classList.add('just');floatText(se,ev.kind==='steal'?'Relic!':'+'+ev.points,ev.p);}
+  }
+  if(ev.kind!=='start')playSfx(ev.kind,ev.points);
+}
+function doTrade(){
+  if(busy||NET.pending||selected==null)return;
+  if(NET.mode==='guest'){if(E.canTrade(S,selected).ok)guestIntent({t:'trade',cardId:selected});return;}
+  if(myMoveBlocked())return;
+  try{tradeMove(selected);}catch(e){return;}
+}
+function tradeMove(id){
+  E.trade(S,id);
+  const p=S.current;
+  selected=null;render();
+  playSfx('trade');
+  hostSync(window.UatropNet.buildEv('trade',p,null,null,null));
+}
+function doDiscard(){
+  if(busy||NET.pending||!E.canDiscardHand(S))return;
+  if(NET.mode==='guest'){guestIntent({t:'discard'});return;}
+  if(myMoveBlocked())return;
+  discardMove();
+}
+function discardMove(){
+  const p=S.current;
+  E.discardHand(S);selected=null;busy=true;render();
+  playSfx('discard');
+  hostSync(window.UatropNet.buildEv('discard',p,null,null,null));
+  afterTurn();
+}
+
+/* ===== Sound: synthesised with Web Audio, no files =====
+   playSfx(kind, points): kind = 'place' | 'steal' | 'trade' | 'discard'.
+   Safe to call for remote moves too; silent when muted or audio is unavailable. */
+const SOUND={on:loadPref('uatrop.sound',true),ctx:null,master:null};
+function audio(){
+  if(!SOUND.ctx){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    try{SOUND.ctx=new AC();SOUND.master=SOUND.ctx.createGain();SOUND.master.gain.value=0.35;SOUND.master.connect(SOUND.ctx.destination);}catch(e){SOUND.ctx=null;return null;}
+  }
+  if(SOUND.ctx.state==='suspended')SOUND.ctx.resume().catch(()=>{});
+  return SOUND.ctx;
+}
+/* one enveloped oscillator note; f2 = optional pitch glide target */
+function tone(ac,{f,t=0,dur=.3,type='sine',vol=.5,attack=.008,f2=null,out=SOUND.master}){
+  const t0=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t0);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur*.8);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+attack);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dur+.05);
+}
+/* bell-ish ding: fundamental plus a quiet inharmonic partial */
+function bell(ac,f,t,vol,dur){tone(ac,{f,t,dur,vol});tone(ac,{f:f*2.76,t,dur:dur*.5,vol:vol*.18});}
+function playSfx(kind,points){
+  if(!SOUND.on)return;
+  const ac=audio();if(!ac)return;
+  try{
+    if(kind==='place'){
+      if(points>=7){
+        // best: rising C major arpeggio C5 E5 G5 C6, then a high sparkle tail
+        [523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(ac,f,i*.075,.42,.55+i*.08));
+        [2093,2637,3136,2349,2794].forEach((f,i)=>tone(ac,{f,t:.32+i*.055,dur:.35,vol:.07,type:'triangle'}));
+      }else if(points>=4){
+        // brighter two-note chime: E5 then B5
+        bell(ac,659.25,0,.4,.5);bell(ac,987.77,.09,.38,.6);
+      }else{
+        // single soft short ding: A5
+        bell(ac,880,0,.28,.35);
+      }
+    }else if(kind==='steal'){
+      // swipe: quick fall then rise, plus a low pluck
+      tone(ac,{f:1200,f2:300,dur:.14,type:'triangle',vol:.22});
+      tone(ac,{f:300,f2:1400,t:.12,dur:.16,type:'triangle',vol:.2});
+      tone(ac,{f:146.83,t:.26,dur:.35,type:'triangle',vol:.45,attack:.004});
+    }else if(kind==='trade'){
+      tone(ac,{f:1800,dur:.05,type:'square',vol:.04,attack:.002});
+    }else if(kind==='discard'){
+      tone(ac,{f:110,f2:55,dur:.22,vol:.35,attack:.004});
+    }
+  }catch(e){}
+}
+function updateSoundBtn(){const b=$('#soundBtn');b.setAttribute('aria-pressed',String(SOUND.on));b.setAttribute('aria-label',SOUND.on?'Sound on (click to mute)':'Sound off (click to unmute)');}
+$('#soundBtn').onclick=()=>{SOUND.on=!SOUND.on;savePref('uatrop.sound',SOUND.on);updateSoundBtn();if(SOUND.on){audio();playSfx('place',2);}};
+// create/resume the AudioContext on the first user gesture (autoplay policy)
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(SOUND.on)audio();},{once:true,capture:true}));
+updateSoundBtn();
+function floatText(el,txt,p){
+  const f=document.createElement('div');f.className='float';f.textContent=txt;
+  f.style.color=p===0?'var(--p1)':'var(--p2)';el.appendChild(f);setTimeout(()=>f.remove(),1300);
+}
+
+/* turn hand-off + table turn */
+function afterTurn(){
+  if(S.over){setTimeout(showGameOver,1000);return;}
+  if(NET.mode!=='local'){busy=false;render();turnCue();return;}   // online: fixed seats, no table turn or cover
+  setTimeout(startFlip,950);
+}
+function startFlip(){
+  if(UI.HIDDEN_HANDS)$('#seatBottom .hand').querySelectorAll('.card').forEach(c=>c.classList.add('back'));
+  if(reduceMotion){finishFlip();return;}
+  animateFlip(finishFlip);
+}
+/* One continuous motion. The table turns 180° on a single ease-in-out curve while
+   the view zooms out and back in (and tips back slightly). The row of slots
+   counter-turns, so it stays put with Ace on the left the whole time. */
+function animateFlip(done){
+  const t=$('#table'),bw=$('#boardwrap'),stage=$('.stage');
+  const fitTable=(stage.clientHeight*.96)/t.offsetWidth;            // table sideways must fit the stage
+  const minScale=Math.min(UI.FLIP_ZOOM,fitTable);
+  // mid-turn the felt is sideways: the row must fit between the two hands
+  const between=t.clientHeight-$('#seatTop .hand').offsetHeight-$('#seatBottom .hand').offsetHeight-60;
+  const fitBoard=Math.min(1,Math.max(.3,between/bw.querySelector('.board').offsetWidth));
+  const ease=x=>0.5-0.5*Math.cos(Math.PI*x);
+  const t0=performance.now();
+  t.classList.add('flipping');
+  function frame(now){
+    const x=Math.min(1,(now-t0)/UI.FLIP_MS),e=ease(x),bump=Math.sin(Math.PI*e);
+    const a=180*e;
+    t.style.transform=`rotateX(${UI.FLIP_TILT*bump}deg) rotateZ(${a}deg) scale(${1-(1-minScale)*bump})`;
+    bw.style.transform=`rotateZ(${-a}deg) scale(${1-(1-fitBoard)*bump})`;
+    if(x<1)requestAnimationFrame(frame);else done();
+  }
+  requestAnimationFrame(frame);
+}
+function finishFlip(){
+  if(UI.HIDDEN_HANDS){
+    showCover(S.current,`${PN(1-S.current)}, look away. ${PN(S.current)}, take the seat.`);
+    setTimeout(()=>swapView(false),300);
+  }else swapView(true);
+}
+function swapView(fade){
+  const t=$('#table');
+  const apply=()=>{t.style.transform='';$('#boardwrap').style.transform='';t.classList.remove('flipping');viewer=S.current;busy=false;render();};
+  if(!fade||reduceMotion){apply();return;}
+  // seats are upside down after the half-turn; a quick dip hides them turning upright
+  const seats=[$('#seatTop'),$('#seatBottom')];
+  seats.forEach(s=>{s.style.transition='opacity .18s ease';s.style.opacity='0';});
+  setTimeout(()=>{apply();seats.forEach(s=>{s.style.opacity='1';});setTimeout(()=>seats.forEach(s=>{s.style.transition='';}),250);},180);
+}
+
+/* overlays */
+// showOverlay cancels a pending hide, so hide-then-show (e.g. Host resetting the connection
+// before opening its panel) can't let a stale 250 ms hide timer close the panel again.
+// The forced reflow commits display:flex so the opacity fade still runs, without waiting on frames.
+function showOverlay(id){const o=$(id);clearTimeout(o._hideT);o.classList.add('show');void o.offsetWidth;o.classList.add('vis');}
+function hideOverlay(id){const o=$(id);o.classList.remove('vis');clearTimeout(o._hideT);o._hideT=setTimeout(()=>o.classList.remove('show'),250);}
+function showCover(p,msg){
+  const c=$('#cover');c.dataset.p=p;
+  c.querySelector('.big').textContent=PN(p);
+  c.querySelector('.sub').textContent=msg;
+  showOverlay('#cover');
+}
+
+/* coin flip: lands on whoever the engine's coin picked */
+function showLobby(){
+  preMatch=true;$('#lobby').hidden=false;$('#coinPart').hidden=true;
+  render();showOverlay('#coin');setTimeout(()=>$('#lobbyStart').focus(),60);
+}
+function coinFlip(first){
+  const coin=$('#coinEl'),res=$('#coinResult'),sub=$('#coinSub'),go=$('#coinGo');
+  preMatch=true;$('#lobby').hidden=true;$('#coinPart').hidden=false;render();
+  res.textContent='';res.className='';sub.innerHTML='&nbsp;';go.disabled=true;
+  // start and end transforms must list the same functions (translateZ, rotateX) or the browser
+  // falls back to matrix interpolation, which can't do more than one turn: the coin barely moves
+  showOverlay('#coin');
+  coin.style.transition='none';coin.style.transform='translateZ(0) rotateX(0deg)';
+  void coin.offsetWidth;   // commit the visible, reset coin so the spin below animates from 0 (no frame wait)
+  const spins=6+Math.floor(Math.random()*3);
+  const end=spins*360+(first===1?180:0);
+  const ms=reduceMotion?10:UI.COIN_MS;
+  $('#coinNames').hidden=NET.mode!=='local';
+  if(NET.mode==='host')NET.coinUntil=Date.now()+ms+150;
+  coin.style.transition=`transform ${ms}ms cubic-bezier(.12,.65,.22,1)`;
+  coin.style.transform=`translateZ(0) rotateX(${end}deg)`;
+  setTimeout(()=>{
+    res.textContent=`${PN(first)} goes first`;res.className='p'+first;
+    sub.textContent=NET.mode!=='local'?'Good luck.':UI.HIDDEN_HANDS?`${PN(1-first)}, look away when the match starts.`:'Good luck.';
+    go.disabled=false;go.focus();
+  },ms+150);
+}
+
+/* ===== score tracker (saved in this browser) ===== */
+function loadSeries(){try{const v=JSON.parse(localStorage.getItem('uatrop.series'));return v&&Array.isArray(v.matches)?v:{matches:[]};}catch(e){return{matches:[]};}}
+function saveSeries(){try{localStorage.setItem('uatrop.series',JSON.stringify(SERIES));}catch(e){}}
+let SERIES=loadSeries();
+function seriesTotals(only){
+  const ms=only?SERIES.matches.filter(only):SERIES.matches;
+  const t={w:[0,0],d:0,pts:[0,0],n:ms.length,best:[0,0]};
+  for(const m of ms){
+    if(m.winner==='draw')t.d++;else t.w[m.winner]++;
+    for(const p of [0,1]){t.pts[p]+=m.scores[p];t.best[p]=Math.max(t.best[p],m.scores[p]);}
+  }
+  return t;
+}
+function renderSeries(){
+  if(NET.mode!=='local'&&NET.oppName&&NET.connected){   // online: my record against this opponent ([me, opponent])
+    const o=seriesTotals(m=>m.mode==='online'&&Array.isArray(m.names)&&m.names[1]===NET.oppName);
+    $('#series').innerHTML=`<span class="lbl">Wins</span><span class="p${NET.mySeat}">${esc(NAMES[0])} ${o.w[0]}</span> – <span class="p${1-NET.mySeat}">${o.w[1]} ${esc(NET.oppName)}</span>${o.d?` <span class="lbl" style="margin-left:6px">Draws ${o.d}</span>`:''}`;
+    $('#series').title=$('#series').innerText.replace(/\s+/g,' ').trim()+' (open match history)';
+    return;
+  }
+  const t=seriesTotals();
+  $('#series').innerHTML=`<span class="lbl">Wins</span><span class="p0">${esc(TN(0))} ${t.w[0]}</span> – <span class="p1">${t.w[1]} ${esc(TN(1))}</span>${t.d?` <span class="lbl" style="margin-left:6px">Draws ${t.d}</span>`:''}`;
+  $('#series').title=$('#series').innerText.replace(/\s+/g,' ').trim()+' (open match history)';
+}
+/* Online records are stored from this browser's point of view: column 0 = me (my saved name, NAMES[0]),
+   column 1 = the online opponent, whichever seat each of us had. So the tracker's "<my name> wins" stays true. */
+function recordMatch(){
+  if(NET.mode==='guest'){if(NET.recordedGid===S.gid)return;NET.recordedGid=S.gid;}
+  else{if(S.recorded)return;S.recorded=true;}
+  const at=new Date().toISOString(),first=S.first!=null?S.first:S.log[0].first;
+  let m;
+  if(NET.mode==='local')m={at,scores:S.scores.slice(),winner:S.winner,first,names:NAMES.slice()};
+  else{
+    const me=NET.mySeat,map=p=>p===me?0:1;
+    m={at,scores:[S.scores[me],S.scores[1-me]],winner:S.winner==='draw'?'draw':map(S.winner),first:map(first),
+      names:[NAMES[0],NET.oppName],mode:'online',seat:me};
+  }
+  SERIES.matches.push(m);
+  saveSeries();renderSeries();
+}
+function showScores(){
+  const t=seriesTotals();
+  const n0=esc(TN(0)),n1=esc(TN(1));
+  $('#scoresSum').innerHTML=`<div><b class="p0">${t.w[0]}</b><span>${n0} wins</span></div><div><b class="p1">${t.w[1]}</b><span>${n1} wins</span></div><div><b>${t.d}</b><span>Draws</span></div>`;
+  $('#scoresPts').innerHTML=t.n
+    ?`${t.n} match${t.n>1?'es':''}. Average score: <span class="p0">${n0} ${(t.pts[0]/t.n).toFixed(1)}</span> · <span class="p1">${n1} ${(t.pts[1]/t.n).toFixed(1)}</span>. Best: <span class="p0">${n0} ${t.best[0]}</span> · <span class="p1">${n1} ${t.best[1]}</span>.`
+    :'No finished matches yet. Results are saved here automatically when a match ends.';
+  const fmt=iso=>{try{return new Date(iso).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return iso;}};
+  const online=m=>m.mode==='online'&&Array.isArray(m.names);
+  $('#th0').textContent=TN(0);$('#th1').textContent=TN(1)+(SERIES.matches.some(online)?' / online opponent':'');
+  const wname=m=>online(m)?m.names[m.winner===1?1:0]:TN(m.winner);
+  $('#scoresBody').innerHTML=SERIES.matches.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(fmt(m.at))}${online(m)?` <span style="color:var(--muted)">· online vs ${esc(m.names[1])}</span>`:''}</td><td class="num p0">${esc(m.scores[0])}</td><td class="num p1">${esc(m.scores[1])}</td><td>${m.winner==='draw'?'Draw':`<span class="p${m.winner===1?1:0}">${esc(wname(m))}</span>`}</td></tr>`).reverse().join('')
+    ||'<tr><td colspan="5" style="color:var(--muted)">Nothing yet.</td></tr>';
+  showOverlay('#scores');
+}
+
+function showGameOver(){
+  if(!S.over)return;            // a new match started before the delayed call fired
+  busy=true;render();recordMatch();
+  const f=$('#final');
+  f.className=S.winner==='draw'?'':'p'+S.winner;
+  f.textContent=S.winner==='draw'?'Draw':`${PN(S.winner)} wins`;
+  const t=seriesTotals();
+  $('#finalScores').textContent=`${PN(0)}: ${S.scores[0]}  ·  ${PN(1)}: ${S.scores[1]}`;
+  if(NET.mode==='local'){
+    $('#finalSeries').innerHTML=`Series: <span class="p0">${esc(TN(0))} ${t.w[0]}</span> – <span class="p1">${t.w[1]} ${esc(TN(1))}</span>${t.d?` · ${t.d} draw${t.d>1?'s':''}`:''}`;
+  }else{                        // online: my record against this opponent (records are stored as [me, opponent])
+    const o=seriesTotals(m=>m.mode==='online'&&Array.isArray(m.names)&&m.names[1]===NET.oppName);
+    const me='p'+NET.mySeat,op='p'+(1-NET.mySeat);
+    $('#finalSeries').innerHTML=`Series vs ${esc(NET.oppName)}: <span class="${me}">${esc(NAMES[0])} ${o.w[0]}</span> – <span class="${op}">${o.w[1]} ${esc(NET.oppName)}</span>${o.d?` · ${o.d} draw${o.d>1?'s':''}`:''}`;
+  }
+  showOverlay('#over');
+}
+function resetAgainBtn(){const a=$('#againBtn');a.disabled=false;a.textContent='Play again';}
+
+function startGame(){
+  if(NET.mode==='guest')return;                    // only the host deals
+  if(S&&S.over&&!S.recorded)recordMatch();         // rematch requested before the game-over screen appeared
+  S=E.newGame({cfg:RULES});
+  viewer=NET.mode==='host'?NET.mySeat:S.current;selected=null;busy=false;
+  $('#table').style.transform='';$('#boardwrap').style.transform='';
+  hideOverlay('#over');resetAgainBtn();
+  render();
+  coinFlip(S.current);
+  if(NET.mode==='host'){NET.gid++;NET.lastCurrent=null;hostSync(window.UatropNet.buildEv('start',S.current,null,null,null));}
+}
+
+function fillHouseRules(){
+  const c=Object.assign({},E.DEFAULTS,RULES);
+  const rows=[
+    `Deck: 52 cards in 4 suits + ${c.JOKERS} Relic Jokers (wild)`,
+    `First player: ${c.FIRST_PLAYER==='random'?'coin flip':esc(PN(c.FIRST_PLAYER))}`,
+    `A steal ${c.STEAL_ENDS_TURN?'ends':'does not end'} your turn`,
+    `A trade costs ${c.TRADE_COST} point${c.TRADE_COST===1?'':'s'} and does not end your turn`,
+    `Trading ${c.TRADE_NEEDS_POINT?`needs at least ${c.TRADE_COST} point${c.TRADE_COST===1?'':'s'}`:'can take your score below 0'}`,
+    c.START_CARD_CAN_BE_JOKER?'The starting card can be a Joker (it lands on a random slot)':'The starting card is never a Joker',
+    'A tie is a draw',
+    `Hands are ${UI.HIDDEN_HANDS?'hidden (pass-the-screen cover)':'face up for both players'} (header switch)`
+  ];
+  $('#houseRules').innerHTML=rows.map(r=>`<li>${r}</li>`).join('');
+  $('#legend').innerHTML=SUIT_ORDER.map(k=>
+    `<div><span style="color:var(--${k})">${emb(k,'')}</span><span>${esc(FACTIONS[k].name)}<small>${esc(FACTIONS[k].blurb)}</small></span></div>`).join('');
+  // rules list items that depend on config
+  $('#ruleHand').textContent=c.HAND_SIZE;
+  $('#ruleTrade').textContent=`${c.TRADE_COST} point${c.TRADE_COST===1?'':'s'}`;
+  $('#ruleTrades').textContent=c.TRADES_PER_PLAYER==null
+    ?'No trade limit: any card in your hand can be traded each turn.'
+    :`${c.TRADES_PER_PLAYER} trades per player per match, several allowed in one turn.`;
+  $('#ruleStart').textContent=c.START_CARD_CAN_BE_JOKER?'A random card (possibly a Joker) starts on it.':'A random non-Joker card starts on it.';
+}
+
+function updateHandsBtn(){$('#handsBtn').setAttribute('aria-checked',String(!UI.HIDDEN_HANDS));}
+$('#handsBtn').onclick=()=>{if(NET.mode==='guest')return;UI.HIDDEN_HANDS=!UI.HIDDEN_HANDS;savePref('uatrop.hiddenHands',UI.HIDDEN_HANDS);updateHandsBtn();fillHouseRules();render();hostSync(null);};
+$('#tradeBtn').onclick=doTrade;
+$('#discardBtn').onclick=doDiscard;
+$('#readyBtn').onclick=()=>hideOverlay('#cover');
+$('#coinGo').onclick=()=>{preMatch=false;render();hideOverlay('#coin');if(NET.mode!=='local')turnCue();};
+$('#lobbyStart').onclick=()=>{if(NET.mode==='local')coinFlip(S.current);};   // uses the deal already on the table
+$('#lobbyHost').onclick=()=>hostOnline();
+$('#lobbyJoin').onclick=()=>joinOnline();
+$('#lobbyNamesBtn').onclick=openNames;
+$('#lobbyRules').onclick=()=>showOverlay('#rules');
+function openNames(){$('#name0').value=NAMES[0];$('#name1').value=NAMES[1];showOverlay('#names');setTimeout(()=>$('#name0').focus(),60);}
+function saveNamesFromForm(){
+  NAMES=[0,1].map(i=>{const v=$('#name'+i).value.trim().slice(0,16);return v||DEFAULT_NAMES[i];});
+  saveNames();hideOverlay('#names');
+  render();renderSeries();
+  const res=$('#coinResult');if(res.textContent&&S)res.textContent=`${PN(S.log[0].first)} goes first`;
+  if(NET.afterNames){const f=NET.afterNames;NET.afterNames=null;f();}
+}
+$('#namesBtn').onclick=openNames;
+$('#coinNames').onclick=openNames;
+$('#namesSave').onclick=saveNamesFromForm;
+['#name0','#name1'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')saveNamesFromForm();}));
+$('#againBtn').onclick=()=>{
+  if(NET.mode==='guest'){if(NET.connected){netSend({t:'rematch'});const a=$('#againBtn');a.disabled=true;a.textContent='Waiting for host…';}return;}
+  startGame();
+};
+$('#newBtn').onclick=()=>{if(NET.mode==='guest')return;if(S.over||window.__forceNew||window.confirm('Abandon this match and start a new one? It will not be recorded.'))startGame();};
+$('#rulesBtn').onclick=()=>showOverlay('#rules');
+$('#rulesClose').onclick=()=>hideOverlay('#rules');
+$('#scoresBtn').onclick=showScores;
+$('#series').onclick=showScores;
+$('#scoresClose').onclick=()=>hideOverlay('#scores');
+$('#resetSeries').onclick=()=>{if(window.__forceNew||window.confirm('Clear all recorded matches?')){SERIES={matches:[]};saveSeries();renderSeries();showScores();}};
+$('#logBtn').onclick=()=>$('#log').classList.toggle('hidden');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){hideOverlay('#rules');hideOverlay('#scores');}
+  if(e.key==='Enter'&&$('#cover').classList.contains('vis'))hideOverlay('#cover');
+});
+
+/* ===== Online play (PeerJS, host-authoritative) =====
+   Host = seat 0, runs the engine. Guest = seat 1, sends intents only.
+   guest -> host: hello{v,name,token?} play{cardId,slot} trade{cardId} discard rematch ping
+   host -> guest: welcome{v,hostName,seat,token} state{seq,snap,ev} reject{why} full ping */
+const N=window.UatropNet;
+const hasPeer=()=>typeof window.Peer==='function';
+const HB_MS=5000,LOST_MS=15000;
+function rnd(){try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;}catch(e){return Math.random();}}
+/* guest rejoin token survives a refresh: {code,token,at} in localStorage, used for the same code within 6 hours */
+const REJOIN_KEY='uatrop.rejoin',REJOIN_MS=6*3600*1000;
+function saveRejoin(code,token){try{localStorage.setItem(REJOIN_KEY,JSON.stringify({code,token,at:Date.now()}));}catch(e){}}
+function loadRejoin(code){try{const v=JSON.parse(localStorage.getItem(REJOIN_KEY));
+  if(v&&v.code===code&&typeof v.token==='string'&&/^[0-9a-f]{32}$/.test(v.token)&&Date.now()-v.at<REJOIN_MS)return v.token;}catch(e){}return null;}
+function clearRejoin(){try{localStorage.removeItem(REJOIN_KEY);}catch(e){}}
+function randomToken(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}
+function localNamesSaved(){try{return localStorage.getItem('uatrop.names')!=null;}catch(e){return true;}}
+let toastT=null;
+function toast(text){
+  const t=$('#toast');t.textContent=text;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800);
+}
+function turnCue(){
+  if(NET.mode==='local'||!S||S.over||NET.lastCurrent===S.current)return;
+  NET.lastCurrent=S.current;
+  const b=$('#banner');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');
+  toast(S.current===NET.mySeat?'Your turn':`${PN(S.current)}'s turn`);
+}
+function setNetStatus(t){$('#netStatus').textContent=t||' ';$('#lostStatus').textContent=t||'';}
+function netErrText(err){
+  const k=err&&err.type;
+  if(k==='peer-unavailable')return 'No open room with that code. Check it and try again.';
+  if(k==='network'||k==='server-error'||k==='socket-error'||k==='socket-closed')return 'Can’t reach the matchmaking server. Check your connection.';
+  if(k==='browser-incompatible')return 'This browser doesn’t support online play.';
+  if(k==='unavailable-id')return 'Couldn’t get a free room code. Try again.';
+  return 'Connection problem. Try again.';
+}
+function netSend(msg){try{if(NET.conn&&NET.conn.open)NET.conn.send(msg);}catch(e){}}
+function updateNetUI(){
+  const ok=hasPeer(),on=NET.mode!=='local';
+  [['#hostBtn','Host a match and get a room code to share'],['#joinBtn','Join a match with a room code']].forEach(([id,tip])=>{
+    const b=$(id);b.hidden=on;b.setAttribute('aria-disabled',String(!ok));b.title=ok?tip:'Online play needs an internet connection';
+  });
+  $('#netChip').hidden=!on;
+  if(on){
+    const opp=NET.connected?`vs ${NET.oppName}`:(NET.mode==='host'?(NET.hadGuest?`${NET.oppName} disconnected`:'waiting for opponent'):'connecting');
+    const chip=(NET.mode==='host'?(NET.roomCode||'…'):'Online')+' · '+opp;
+    $('#netChipText').textContent=chip;$('#netChipText').title=(NET.mode==='host'?'Room code ':'')+chip;
+  }
+  $('#namesBtn').disabled=on;$('#namesBtn').hidden=on;   // online: names come from each player's own saved name
+  $('#newBtn').hidden=NET.mode==='guest';               // only the host can restart
+  renderSeries();
+  $('#newBtn').disabled=NET.mode==='guest';
+  $('#handsBtn').disabled=NET.mode==='guest';
+  $('#handsBtn').hidden=NET.mode==='guest';            // guest: the host's switch decides
+}
+window.addEventListener('load',updateNetUI);   // the PeerJS script loads async
+
+/* heartbeat: ping every 5 s; 15 s of silence = lost */
+function startHeartbeat(){
+  stopHeartbeat();NET.lastRx=Date.now();NET.hbTick=0;
+  NET.hb=setInterval(()=>{
+    if(!NET.conn)return;
+    if(++NET.hbTick%(HB_MS/1000)===0)netSend({t:'ping'});
+    if(Date.now()-NET.lastRx>LOST_MS)netLost();
+  },1000);
+}
+function stopHeartbeat(){if(NET.hb){clearInterval(NET.hb);NET.hb=null;}}
+function brokerLost(peer){
+  if(NET.peer!==peer)return;
+  setTimeout(()=>{try{if(NET.peer===peer&&!peer.destroyed&&peer.disconnected)peer.reconnect();}catch(e){}},1000);
+}
+function netLost(){
+  if(NET.mode==='local')return;
+  const c=NET.conn;NET.conn=null;stopHeartbeat();try{c&&c.close();}catch(e){}
+  NET.connected=false;NET.pending=false;
+  if(NET.mode==='guest'&&!NET.everConnected){setNetStatus('Couldn’t connect to that room. Try again.');updateNetUI();return;}
+  if(NET.lost){updateNetUI();return;}
+  NET.lost=true;
+  $('#lostTitle').textContent=`Connection to ${NET.oppName} lost`;
+  $('#lostSub').textContent=NET.mode==='host'
+    ?`The match is kept. ${NET.oppName} can rejoin with room code ${NET.roomCode}.`
+    :'The match is kept by the host. Reconnect to pick up where you left off.';
+  setNetStatus('');
+  showOverlay('#netlost');updateNetUI();render();
+}
+function leaveOnline(restart){
+  stopHeartbeat();
+  const c=NET.conn,p=NET.peer;
+  try{c&&c.close();}catch(e){}
+  try{p&&p.destroy();}catch(e){}
+  Object.assign(NET,netDefaults());
+  ['#netlost','#online'].forEach(hideOverlay);
+  setNetStatus('');updateNetUI();
+  if(restart){hideOverlay('#over');startGame();}
+}
+
+/* ---- host ---- */
+function hostSync(ev){
+  if(NET.mode!=='host'||!NET.connected||!NET.conn||!S)return;
+  NET.seq++;
+  const snap=N.buildSnap(S,{gid:NET.gid,names:[NAMES[0],NET.oppName],open:!UI.HIDDEN_HANDS,forSeat:1});
+  netSend({t:'state',seq:NET.seq,snap,ev:ev||null});
+}
+function hostOnline(){
+  if(!hasPeer()){updateNetUI();toast('Online play needs an internet connection');return;}
+  if(!localNamesSaved()){NET.afterNames=hostOnline;openNames();return;}
+  leaveOnline(false);
+  NET.mode='host';NET.mySeat=0;
+  $('#hostBox').hidden=false;$('#joinBox').hidden=true;$('#onlineTitle').textContent='Host online';
+  showOverlay('#online');
+  hostRegister();
+}
+function hostRegister(){
+  const code=N.makeCode(rnd);
+  NET.roomCode=code;$('#roomCode').textContent=code;
+  setNetStatus('Connecting to the matchmaking server…');updateNetUI();
+  let peer;
+  try{peer=new Peer(code);}catch(e){setNetStatus(netErrText(null));return;}
+  NET.peer=peer;
+  peer.on('open',()=>{if(NET.peer===peer&&!NET.connected)setNetStatus('Waiting for your opponent to join…');});
+  peer.on('connection',c=>{if(NET.peer===peer)hostIncoming(c);else{try{c.close();}catch(e){}}});
+  peer.on('disconnected',()=>brokerLost(peer));
+  peer.on('error',err=>{
+    if(NET.peer!==peer)return;
+    if(err&&err.type==='unavailable-id'&&NET.codeTries++<5){try{peer.destroy();}catch(e){}hostRegister();return;}
+    if(err&&err.type==='peer-unavailable')return;
+    setNetStatus(netErrText(err));
+  });
+}
+function hostIncoming(c){
+  let accepted=false;
+  const kill=()=>{try{c.close();}catch(e){}};
+  const t=setTimeout(()=>{if(!accepted)kill();},10000);   // must say hello within 10 s
+  c.on('data',raw=>{
+    if(accepted){if(c===NET.conn)hostOnMessage(raw);return;}
+    const msg=N.checkMsg(raw,['hello']);if(!msg)return;
+    const h=N.validateHello(msg);if(!h){kill();return;}
+    const resume=NET.hadGuest&&!!NET.token&&h.token===NET.token;
+    if(NET.connected&&!resume){try{c.send({t:'full'});}catch(e){}setTimeout(kill,500);return;}
+    accepted=true;clearTimeout(t);
+    const old=NET.conn;NET.conn=c;if(old&&old!==c){try{old.close();}catch(e){}}
+    NET.oppName=h.name;NET.connected=true;NET.lost=false;
+    if(!resume){NET.token=randomToken();NET.hadGuest=true;}
+    netSend({t:'welcome',v:1,hostName:NAMES[0],seat:1,token:NET.token});
+    startHeartbeat();
+    ['#online','#netlost'].forEach(hideOverlay);setNetStatus('');updateNetUI();
+    if(resume){render();hostSync(null);toast(`${NET.oppName} is back`);}
+    else startGame();
+  });
+  c.on('close',()=>{clearTimeout(t);if(c===NET.conn)netLost();});
+  c.on('error',()=>{if(c===NET.conn)netLost();});
+}
+function hostOnMessage(raw){
+  NET.lastRx=Date.now();
+  const msg=N.checkMsg(raw,N.GUEST_TYPES);if(!msg)return;
+  if(msg.t==='ping'||msg.t==='hello')return;
+  if(msg.t==='rematch'){if(S.over)startGame();return;}
+  const v=N.validateIntent(S,msg,{seat:1,busy:busy||Date.now()<NET.coinUntil});
+  if(!v.ok){netSend({t:'reject',why:v.why});return;}
+  const i=v.intent;
+  try{
+    if(i.t==='play')playMove(i.cardId,i.slot);
+    else if(i.t==='trade')tradeMove(i.cardId);
+    else discardMove();
+  }catch(e){netSend({t:'reject',why:'That move isn’t allowed'});hostSync(null);}
+}
+
+/* ---- guest ---- */
+function joinOnline(){
+  if(!hasPeer()){updateNetUI();toast('Online play needs an internet connection');return;}
+  if(!localNamesSaved()){NET.afterNames=joinOnline;openNames();return;}
+  $('#hostBox').hidden=true;$('#joinBox').hidden=false;$('#onlineTitle').textContent='Join online';
+  setNetStatus('');showOverlay('#online');setTimeout(()=>$('#joinCode').focus(),60);
+}
+function joinConnect(){
+  if(!hasPeer()){setNetStatus('Online play needs an internet connection');return;}
+  const code=N.normCode($('#joinCode').value);
+  if(!code){setNetStatus('Enter the 5-character room code, e.g. uatrop-k7m2p.');return;}
+  if(NET.mode!=='guest'||NET.roomCode!==code){leaveOnline(false);NET.mode='guest';NET.mySeat=1;NET.roomCode=code;NET.token=loadRejoin(code);
+    showOverlay('#online');}   // leaveOnline hides the panel; keep it up so "Connecting…" and errors show
+  updateNetUI();
+  guestDial();
+}
+function guestDial(){
+  setNetStatus('Connecting…');
+  const dial=()=>{
+    const c=NET.peer.connect(NET.roomCode,{reliable:true,serialization:'json'});
+    NET.conn=c;
+    c.on('open',()=>{
+      if(NET.conn!==c)return;
+      const hello={t:'hello',v:1,name:NAMES[0]};if(NET.token)hello.token=NET.token;
+      c.send(hello);startHeartbeat();
+    });
+    c.on('data',raw=>{if(NET.conn===c)guestOnMessage(raw);});
+    c.on('close',()=>{if(NET.conn!==c)return;if(NET.lost){NET.conn=null;stopHeartbeat();setNetStatus('Couldn’t reach the host. Try again.');}else netLost();});
+    c.on('error',()=>{if(NET.conn===c&&!NET.lost)netLost();});
+  };
+  const p0=NET.peer;
+  if(p0&&!p0.destroyed&&p0.open){dial();return;}
+  try{p0&&p0.destroy();}catch(e){}
+  let p;
+  try{p=new Peer();}catch(e){setNetStatus(netErrText(null));return;}
+  NET.peer=p;
+  p.on('open',()=>{if(NET.peer===p)dial();});
+  p.on('disconnected',()=>brokerLost(p));
+  p.on('error',err=>{if(NET.peer!==p)return;setNetStatus(netErrText(err));
+    if(err&&err.type==='peer-unavailable'&&NET.conn){NET.conn=null;stopHeartbeat();}});
+}
+function guestIntent(msg){
+  if(!NET.connected||S.over||S.current!==NET.mySeat)return;
+  NET.pending=true;netSend(msg);render();
+}
+function guestOnMessage(raw){
+  NET.lastRx=Date.now();
+  const msg=N.checkMsg(raw,N.HOST_TYPES);if(!msg)return;
+  switch(msg.t){
+    case'ping':return;
+    case'full':{
+      const c=NET.conn;NET.conn=null;stopHeartbeat();try{c&&c.close();}catch(e){}
+      setNetStatus('That room already has two players.');return;
+    }
+    case'welcome':{
+      const w=N.validateWelcome(msg);if(!w)return;
+      NET.oppName=w.hostName;NET.token=w.token;saveRejoin(NET.roomCode,w.token);NET.connected=true;NET.everConnected=true;NET.lost=false;
+      ['#online','#netlost'].forEach(hideOverlay);setNetStatus('');updateNetUI();return;
+    }
+    case'reject':
+      NET.pending=false;toast(N.cleanText(msg.why,60,'Move not allowed'));render();return;
+    case'state':
+      if(NET.connected)guestApplyState(msg);return;
+  }
+}
+function guestApplyState(msg){
+  if(!Number.isInteger(msg.seq))return;
+  const snap=N.validateSnap(msg.snap);if(!snap)return;
+  let ev=msg.ev==null?null:N.validateEv(msg.ev);
+  if(msg.seq<=NET.lastSeq)ev=null;            // never replay an old event
+  NET.lastSeq=Math.max(NET.lastSeq,msg.seq);
+  if(S&&S.over&&S.gid!=null&&S.gid!==snap.gid&&NET.recordedGid!==S.gid)recordMatch();
+  const startNew=!!ev&&ev.kind==='start';
+  NET.open=snap.open;
+  S=N.snapToState(snap,Object.assign({},E.DEFAULTS,RULES));
+  viewer=NET.mySeat;NET.pending=false;
+  if(selected!=null&&!S.hands[NET.mySeat].some(c=>c.id===selected))selected=null;
+  if(startNew){busy=false;selected=null;NET.lastCurrent=null;hideOverlay('#over');resetAgainBtn();}
+  else if(!S.over)busy=false;
+  render();
+  if(startNew)coinFlip(snap.first);
+  else{if(ev)showFx(ev);turnCue();}
+  if(S.over&&NET.overGid!==S.gid){
+    NET.overGid=S.gid;const g=S.gid;
+    setTimeout(()=>{if(NET.mode==='guest'&&S.gid===g)showGameOver();},ev?1000:0);
+  }
+}
+
+/* ---- buttons ---- */
+$('#hostBtn').onclick=hostOnline;
+$('#joinBtn').onclick=joinOnline;
+$('#joinGo').onclick=joinConnect;
+$('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinConnect();});
+$('#leaveBtn').onclick=()=>{clearRejoin();leaveOnline(true);};
+$('#onlineCancel').onclick=()=>{
+  const wasLive=NET.mode==='host'?NET.hadGuest:NET.everConnected;
+  hideOverlay('#online');
+  if(NET.mode!=='local'){if(wasLive)clearRejoin();leaveOnline(wasLive);}
+};
+$('#lostBack').onclick=()=>{clearRejoin();leaveOnline(true);};
+$('#lostRetry').onclick=()=>{
+  if(NET.mode==='guest'){guestDial();return;}
+  if(NET.mode==='host'){
+    try{if(NET.peer&&!NET.peer.destroyed&&NET.peer.disconnected)NET.peer.reconnect();}catch(e){}
+    setNetStatus(`Waiting for ${NET.oppName} to rejoin with code ${NET.roomCode}…`);
+  }
+};
+$('#copyCode').onclick=()=>{
+  const code=NET.roomCode||'';
+  const fallback=()=>{
+    const r=document.createRange();r.selectNodeContents($('#roomCode'));
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+    let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    setNetStatus(ok?'Copied.':'Code selected: press Ctrl+C to copy.');
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>setNetStatus('Copied. Waiting for your opponent to join…'),fallback);
+  else fallback();
+};
+/* read-only test hook; exposes no state that isn't already on screen */
+Object.defineProperty(window,'__uatropDebug',{value:()=>({mode:NET.mode,mySeat:NET.mode==='local'?null:NET.mySeat,connected:NET.connected,roomCode:NET.roomCode,
+  current:S.current,over:S.over,winner:S.winner,scores:S.scores.slice(),turn:S.turn}),writable:false,configurable:false});
+
+updateHandsBtn();
+fillHouseRules();
+renderSeries();
+updateNetUI();
+// open on the lobby: deal now so the table shows behind the side panel; Start game runs the coin flip
+S=E.newGame({cfg:RULES});viewer=S.current;
+showLobby();
+</script>
+</body>
+</html>
