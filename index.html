@@ -984,8 +984,8 @@ const RULES={            // passed to the engine; see DEFAULTS there for what ea
   TRADE_NEEDS_POINT:true, // scores never go below 0 (Ethan, 2026-12-11); everyone starts on 0, so nobody can trade on their first turn
   TRADES_PER_PLAYER:null, // null = no limit: any card in hand can be traded, once per turn (a NEW card waits a turn);
                           // 4 = the official site's rule ("up to 4 times for the duration of the match")
-  JOKERS:4,
-  FIRST_PLAYER:'random'  // decided by the coin flip
+  JOKERS:2,               // 2 Relics (Ethan, 2026-12-12: 4 was too swingy); the engine default is 4
+  FIRST_PLAYER:'random'  // decided by the coin flip (see settleFirst for the streak rule)
 };
 const UI={
   HIDDEN_HANDS:loadPref('uatrop.hiddenHands',false), // default open (a hands-up game); header switch changes it
@@ -1476,10 +1476,21 @@ function showGameOver(){
 }
 function resetAgainBtn(){const a=$('#againBtn');a.disabled=false;a.textContent='Play again';}
 
+/* coin flip streak rule (Ethan, 2026-12-12): whoever wins the flip 2 times in a row goes second on the 3rd; the coin
+   still spins and lands on them. Then it's 50/50 again. Counted per matchup, in memory (a reload starts fresh).
+   Runs on the host or local only, just before the flip is shown; the guest shows whatever the host sends. */
+let flipRun={key:null,seat:null,n:0};
+function settleFirst(s){
+  const key=NET.mode==='local'?`L:${NAMES[0]}|${NAMES[1]}`:`H:${NET.oppName}`;
+  if(flipRun.key!==key)flipRun={key,seat:null,n:0};
+  if(flipRun.n>=2&&s.current===flipRun.seat){s.current=1-s.current;s.log[0].first=s.current;}
+  flipRun.n=s.current===flipRun.seat?flipRun.n+1:1;flipRun.seat=s.current;
+}
+
 function startGame(){
   if(NET.mode==='guest')return;                    // only the host deals
   if(S&&S.over&&!S.recorded)recordMatch();         // rematch requested before the game-over screen appeared
-  S=E.newGame({cfg:RULES});
+  S=E.newGame({cfg:RULES});settleFirst(S);
   viewer=NET.mode==='host'?NET.mySeat:S.current;selected=null;busy=false;
   $('#table').style.transform='';$('#boardwrap').style.transform='';
   hideOverlay('#over');resetAgainBtn();
@@ -1492,7 +1503,7 @@ function fillHouseRules(){
   const c=Object.assign({},E.DEFAULTS,RULES);
   const rows=[
     `Deck: 52 cards in 4 suits + ${c.JOKERS} Relic Jokers (wild)`,
-    `First player: ${c.FIRST_PLAYER==='random'?'coin flip':esc(PN(c.FIRST_PLAYER))}`,
+    `First player: ${c.FIRST_PLAYER==='random'?'coin flip (win it twice in a row and the next one goes to your opponent)':esc(PN(c.FIRST_PLAYER))}`,
     `A steal ${c.STEAL_ENDS_TURN?'ends':'does not end'} your turn`,
     `A trade costs ${c.TRADE_COST} point${c.TRADE_COST===1?'':'s'} and does not end your turn`,
     `Trading ${c.TRADE_NEEDS_POINT?`needs at least ${c.TRADE_COST} point${c.TRADE_COST===1?'':'s'}`:'can take your score below 0'}`,
@@ -1527,6 +1538,7 @@ document.querySelectorAll('#lobby [data-back]').forEach(b=>{b.onclick=()=>showLo
 $('#lobbyStart').onclick=()=>{   // local: save Player 2's name, then flip for the deal already on the table
   if(NET.mode!=='local')return;
   NAMES[1]=$('#p2Name').value.trim().slice(0,16)||DEFAULT_NAMES[1];saveNames();renderSeries();
+  settleFirst(S);viewer=S.current;
   coinFlip(S.current);
 };
 $('#p2Name').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lobbyStart').click();});
