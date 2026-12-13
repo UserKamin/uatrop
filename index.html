@@ -1401,10 +1401,21 @@ function coinFlip(first){
   },ms+150);
 }
 
-/* ===== score tracker (saved in this browser) ===== */
-function loadSeries(){try{const v=JSON.parse(localStorage.getItem('uatrop.series'));return v&&Array.isArray(v.matches)?v:{matches:[]};}catch(e){return{matches:[]};}}
+/* ===== score tracker =====
+   Local (pass-and-play) matches are saved in this browser. Online matches are never saved (Ethan, 2026-12-12):
+   names aren't verified, so the online score lasts only for one room and one opponent, then clears. */
+function loadSeries(){try{const v=JSON.parse(localStorage.getItem('uatrop.series'));
+  return v&&Array.isArray(v.matches)?{matches:v.matches.filter(m=>m&&m.mode!=='online')}:{matches:[]};}catch(e){return{matches:[]};}}   // drops online records older versions saved
 function saveSeries(){try{localStorage.setItem('uatrop.series',JSON.stringify(SERIES));}catch(e){}}
-let SERIES=loadSeries();
+let SERIES=loadSeries();saveSeries();
+// this room's online score from my side: w[0] = me, w[1] = opponent. Survives Play again and a reconnect (same room
+// code); a new room (Leave, Back to menu, hosting again) or a different opponent starts it at 0.
+let ROOM_SCORE={key:null,w:[0,0],d:0};
+function roomScore(){
+  const key=`${NET.mode}:${NET.roomCode}:${NET.oppName}`;
+  if(ROOM_SCORE.key!==key)ROOM_SCORE={key,w:[0,0],d:0};
+  return ROOM_SCORE;
+}
 function seriesTotals(only){
   const ms=only?SERIES.matches.filter(only):SERIES.matches;
   const t={w:[0,0],d:0,pts:[0,0],n:ms.length,best:[0,0]};
@@ -1415,8 +1426,8 @@ function seriesTotals(only){
   return t;
 }
 function renderSeries(){
-  if(NET.mode!=='local'&&NET.oppName&&NET.connected){   // online: my record against this opponent ([me, opponent])
-    const o=seriesTotals(m=>m.mode==='online'&&Array.isArray(m.names)&&m.names[1]===NET.oppName);
+  if(NET.mode!=='local'&&NET.oppName&&NET.connected){   // online: this room's score ([me, opponent])
+    const o=roomScore();
     $('#series').innerHTML=`<span class="lbl">Wins</span><span class="p${NET.mySeat}">${esc(NAMES[0])} ${o.w[0]}</span> – <span class="p${1-NET.mySeat}">${o.w[1]} ${esc(NET.oppName)}</span>${o.d?` <span class="lbl" style="margin-left:6px">Draws ${o.d}</span>`:''}`;
     $('#series').title=$('#series').innerText.replace(/\s+/g,' ').trim()+' (open match history)';
     return;
@@ -1431,14 +1442,12 @@ function recordMatch(){
   if(NET.mode==='guest'){if(NET.recordedGid===S.gid)return;NET.recordedGid=S.gid;}
   else{if(S.recorded)return;S.recorded=true;}
   const at=new Date().toISOString(),first=S.first!=null?S.first:S.log[0].first;
-  let m;
-  if(NET.mode==='local')m={at,scores:S.scores.slice(),winner:S.winner,first,names:NAMES.slice()};
-  else{
-    const me=NET.mySeat,map=p=>p===me?0:1;
-    m={at,scores:[S.scores[me],S.scores[1-me]],winner:S.winner==='draw'?'draw':map(S.winner),first:map(first),
-      names:[NAMES[0],NET.oppName],mode:'online',seat:me};
+  if(NET.mode!=='local'){        // online: count it for this room only, never saved
+    const o=roomScore();
+    if(S.winner==='draw')o.d++;else o.w[S.winner===NET.mySeat?0:1]++;
+    renderSeries();return;
   }
-  SERIES.matches.push(m);
+  SERIES.matches.push({at,scores:S.scores.slice(),winner:S.winner,first,names:NAMES.slice()});
   saveSeries();renderSeries();
 }
 function showScores(){
@@ -1447,12 +1456,12 @@ function showScores(){
   $('#scoresSum').innerHTML=`<div><b class="p0">${t.w[0]}</b><span>${n0} wins</span></div><div><b class="p1">${t.w[1]}</b><span>${n1} wins</span></div><div><b>${t.d}</b><span>Draws</span></div>`;
   $('#scoresPts').innerHTML=t.n
     ?`${t.n} match${t.n>1?'es':''}. Average score: <span class="p0">${n0} ${(t.pts[0]/t.n).toFixed(1)}</span> · <span class="p1">${n1} ${(t.pts[1]/t.n).toFixed(1)}</span>. Best: <span class="p0">${n0} ${t.best[0]}</span> · <span class="p1">${n1} ${t.best[1]}</span>.`
-    :'No finished matches yet. Results are saved here automatically when a match ends.';
+    :'No finished matches yet. Local matches are saved here automatically when they end.';
+  if(NET.mode!=='local')$('#scoresPts').innerHTML=`Online games aren’t saved: the score in the header is for this room only and clears when the room closes. Below are this browser’s local matches.<br>`+$('#scoresPts').innerHTML;
   const fmt=iso=>{try{return new Date(iso).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return iso;}};
-  const online=m=>m.mode==='online'&&Array.isArray(m.names);
-  $('#th0').textContent=TN(0);$('#th1').textContent=TN(1)+(SERIES.matches.some(online)?' / online opponent':'');
-  const wname=m=>online(m)?m.names[m.winner===1?1:0]:TN(m.winner);
-  $('#scoresBody').innerHTML=SERIES.matches.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(fmt(m.at))}${online(m)?` <span style="color:var(--muted)">· online vs ${esc(m.names[1])}</span>`:''}</td><td class="num p0">${esc(m.scores[0])}</td><td class="num p1">${esc(m.scores[1])}</td><td>${m.winner==='draw'?'Draw':`<span class="p${m.winner===1?1:0}">${esc(wname(m))}</span>`}</td></tr>`).reverse().join('')
+  $('#th0').textContent=TN(0);$('#th1').textContent=TN(1);
+  const wname=m=>TN(m.winner);
+  $('#scoresBody').innerHTML=SERIES.matches.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(fmt(m.at))}</td><td class="num p0">${esc(m.scores[0])}</td><td class="num p1">${esc(m.scores[1])}</td><td>${m.winner==='draw'?'Draw':`<span class="p${m.winner===1?1:0}">${esc(wname(m))}</span>`}</td></tr>`).reverse().join('')
     ||'<tr><td colspan="5" style="color:var(--muted)">Nothing yet.</td></tr>';
   showOverlay('#scores');
 }
@@ -1467,10 +1476,10 @@ function showGameOver(){
   $('#finalScores').textContent=`${PN(0)}: ${S.scores[0]}  ·  ${PN(1)}: ${S.scores[1]}`;
   if(NET.mode==='local'){
     $('#finalSeries').innerHTML=`Series: <span class="p0">${esc(TN(0))} ${t.w[0]}</span> – <span class="p1">${t.w[1]} ${esc(TN(1))}</span>${t.d?` · ${t.d} draw${t.d>1?'s':''}`:''}`;
-  }else{                        // online: my record against this opponent (records are stored as [me, opponent])
-    const o=seriesTotals(m=>m.mode==='online'&&Array.isArray(m.names)&&m.names[1]===NET.oppName);
+  }else{                        // online: this room's score ([me, opponent]), cleared when the room closes
+    const o=roomScore();
     const me='p'+NET.mySeat,op='p'+(1-NET.mySeat);
-    $('#finalSeries').innerHTML=`Series vs ${esc(NET.oppName)}: <span class="${me}">${esc(NAMES[0])} ${o.w[0]}</span> – <span class="${op}">${o.w[1]} ${esc(NET.oppName)}</span>${o.d?` · ${o.d} draw${o.d>1?'s':''}`:''}`;
+    $('#finalSeries').innerHTML=`This room vs ${esc(NET.oppName)}: <span class="${me}">${esc(NAMES[0])} ${o.w[0]}</span> – <span class="${op}">${o.w[1]} ${esc(NET.oppName)}</span>${o.d?` · ${o.d} draw${o.d>1?'s':''}`:''}`;
   }
   showOverlay('#over');
 }
